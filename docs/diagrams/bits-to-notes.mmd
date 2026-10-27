@@ -1,0 +1,14 @@
+flowchart TB
+    accTitle: Follow eight measured bits into a bass and lead note
+    accDescr: The example result 10111001 is printed as lead 1011 and bass 1001. The leftmost bit in each group triggers a note. Lead pitch bits 011 select option 3, F4 or MIDI 65. Bass pitch bits 001 select option 1, mapped to C2 or MIDI 36. Both start on the second techno step.
+    A["ONE MEASUREMENT<br/>1011 | 1001<br/>lead | bass"]:::measure
+    A --> L["LEAD · 1 | 011<br/>rhythm: 1 → play<br/>pitch: 011 → option 3"]:::lead
+    A --> B["BASS · 1 | 001<br/>rhythm: 1 → play<br/>pitch: 001 → option 1"]:::bass
+    L --> LP["C minor scale lookup<br/>F4 · MIDI note 65<br/>Channel 2"]:::lead
+    B --> BP["Bass-focused scale lookup<br/>C2 · MIDI note 36<br/>Channel 1"]:::bass
+    LP --> T["PLAY TOGETHER ON STEP 2<br/>Start: 0.125 s · Length: 0.1 s<br/>Techno · C minor · 120 BPM · spice 0 · no swing"]:::timing
+    BP --> T
+    classDef measure fill:#ede9fe,stroke:#7c3aed,color:#2e1065,stroke-width:2px;
+    classDef lead fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e,stroke-width:2px;
+    classDef bass fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px;
+    classDef timing fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px;

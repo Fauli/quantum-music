@@ -1,0 +1,20 @@
+{
+  "theme": "base",
+  "look": "classic",
+  "htmlLabels": true,
+  "markdownAutoWrap": false,
+  "themeVariables": {
+    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontSize": "18px",
+    "lineColor": "#475569",
+    "background": "#ffffff"
+  },
+  "flowchart": {
+    "htmlLabels": true,
+    "wrappingWidth": 600,
+    "curve": "linear",
+    "nodeSpacing": 32,
+    "rankSpacing": 40,
+    "padding": 18
+  }
+}

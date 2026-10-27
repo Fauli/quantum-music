@@ -1,0 +1,12 @@
+flowchart LR
+    accTitle: From a quantum circuit to music
+    accDescr: A coherent circuit shapes possibilities. Measurement returns one bitstring. Musical rules turn the bits into note events. A DAW or synthesizer plays the MIDI.
+    A["1 · QUANTUM CIRCUIT<br/>Shape the chances<br/>Keep state coherent"]:::quantum
+    B["2 · MEASUREMENT<br/>10111001<br/>Decisions for both voices"]:::measure
+    C["3 · MUSIC RULES<br/>Scale + mode + BPM<br/>Turn bits into notes"]:::music
+    D["4 · SOUND<br/>Play MIDI in DAW/synth<br/>Choose an instrument"]:::play
+    A --> B --> C --> D
+    classDef quantum fill:#ede9fe,stroke:#7c3aed,color:#2e1065,stroke-width:2px;
+    classDef measure fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e,stroke-width:2px;
+    classDef music fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:2px;
+    classDef play fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:2px;
