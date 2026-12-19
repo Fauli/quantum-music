@@ -1,0 +1,65 @@
+<main id="experiments-view" class="shell" hidden>
+  <div class="headline">
+    <div><h1 id="ex-base">Quantum <em id="ex-name">Eraser</em></h1><h1 id="ex-rsa-title" hidden>RSA <em>in miniature</em></h1><p id="ex-intro"></p></div>
+    <nav id="ex-switch" class="tabs" aria-label="Experiments">
+      <button data-piece="eraser"><svg viewBox="0 0 24 24"><path d="M2 7q5 0 10 5t10 5M2 17q5 0 10-5t10-5M2 12h20"/></svg>Eraser</button>
+      <button data-piece="wildfire"><svg viewBox="0 0 24 24"><path d="M13 2c1 7-11 10-4 18-1-4 4-5 4-9 4 4 4 7 2 10 10-4 3-15-2-19Z"/></svg>Wildfire</button>
+      <button data-piece="rewind"><svg viewBox="0 0 24 24"><path d="M12 5v14L2 12zm10 0v14l-10-7z"/></svg>Rewind</button>
+      <button data-piece="rsa"><svg viewBox="0 0 24 24"><path d="M3 18v-5m6 5V4m6 14v-5m6 5V4M2 21h20"/></svg>RSA</button>
+    </nav>
+  </div>
+  RSA_PANEL
+  <div id="ex-trio">
+  <section id="ex-player" aria-label="Experiment player">
+    <div class="ex-stage">
+      <canvas id="ex-scene" aria-label="Interactive artwork"></canvas>
+      <div class="caption"><span class="micro" id="ex-label"></span><span id="ex-total"></span><span id="ex-detail"></span></div>
+      <div class="camera">
+        <button id="ex-save" title="Save picture as PNG" aria-label="Save picture as PNG"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+        <button id="ex-full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      </div>
+      <p id="ex-status" role="status" hidden></p>
+      <div class="water-note" id="ex-hint"></div>
+    </div>
+    <div class="ex-dock">
+      <div id="ex-options">
+        <div class="tabs" id="ex-modes" role="group" aria-label="Compare results"></div>
+        <label id="ex-basis-label">Marker <select id="ex-basis" aria-label="Marker measurement"><option value="erase">Erase path</option><option value="path">Keep path</option></select></label>
+        <button class="text" id="ex-discover"></button>
+      </div>
+      <div class="timeline">
+        <button class="start" id="ex-play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        <button class="minimal" id="ex-restart" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+        <span id="ex-clock">0:00</span>
+        <div class="scrub"><canvas id="ex-strip"></canvas><input type="range" value="0" min="0" max="32" step=".01" id="ex-seek" aria-label="Replay position in seconds"></div>
+        <span class="end">0:32</span>
+        <button class="minimal" id="ex-loop" aria-label="Loop recording" title="Loop recording"><svg viewBox="0 0 24 24"><path d="M4 11V9a4 4 0 0 1 4-4h12m-4-3 4 4-4 4M20 13v2a4 4 0 0 1-4 4H4m4 3-4-4 4-4"/></svg></button>
+        <button id="ex-sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4z"/><path id="ex-waves" d="m17 10 5 5m0-5-5 5"/></svg><span>Sound off</span></button>
+      </div>
+    </div>
+  </section>
+  <div class="under">
+    <p id="ex-note"></p><div><button class="text" id="ex-trace">Explain this moment ↓</button><button id="ex-link" class="text">Copy frame link</button></div>
+  </div>
+  <section class="story" id="ex-story">
+    <div id="ex-lesson"></div>
+    <details id="ex-inside"><summary>Can I see an actual result?</summary>
+      <p id="ex-source"></p>
+      <div class="ex-shot">
+        <button id="ex-prev" aria-label="Previous shot">←</button>
+        <label>Shot <input id="ex-shot" type="number" min="1" max="1024" value="1"> of 1,024</label>
+        <button id="ex-next" aria-label="Next shot">→</button>
+      </div>
+      <code id="ex-bits"></code><p id="ex-meaning" aria-live="polite"></p>
+      <button class="text" id="ex-find"></button>
+    </details>
+    <details><summary>Where did this recording come from?</summary>
+      <p id="ex-credit"></p><p id="ex-method"></p>
+      <p>Each setting used 1,024 fresh attempts. Every result counts. IBM supplied the digits. Your browser fills in the motion between settings and plays the score over 32 seconds.</p>
+      <p><a id="ex-reference" target="_blank" rel="noreferrer"></a></p>
+      <button class="text" id="ex-data">Download the results and ideal predictions ↓</button>
+    </details>
+    <div class="listen-again"><button id="ex-continue" class="primary"></button><a href="#ex-player">Back to the picture ↑</a></div>
+  </section>
+  </div>
+</main>

@@ -1,0 +1,143 @@
+<main id="twins-view" class="shell" hidden>
+  <div class="headline">
+    <div><h1>Entangled <em>Twins</em></h1><p>Two creatures take a walk. Every time they land on the same square, a thread of gold joins them.</p></div>
+    <div class="tabs" aria-label="Twins view"><button id="duo-live" aria-pressed="true">Performance</button><button id="duo-print" aria-pressed="false">3D print</button></div>
+  </div>
+  <section id="duo-player" aria-label="Twin sculpture and duet">
+    <div class="duo-water">
+      <canvas id="duo-scene" aria-label="Two spiral creatures. Drag to orbit, pinch to zoom. Gold threads show matches."></canvas>
+      <div class="caption">
+        <span class="micro" id="duo-label"></span>
+        <span id="duo-total"></span>
+        <span id="duo-detail"></span>
+      </div>
+      <div class="camera">
+        <button id="duo-spin" aria-label="Slow rotation" title="Slow rotation" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 11V9a4 4 0 0 1 4-4h12m-4-3 4 3-4 3m4 5v2a4 4 0 0 1-4 4H4m4 3-4-3 4-3"/></svg></button>
+        <button id="duo-reset" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 8M5 2v6h6"/></svg></button>
+        <button id="duo-full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+      </div>
+      <p id="duo-status" role="status" hidden></p>
+      <div class="water-note"><span class="dot sea"></span>Left voice <span class="dot rose"></span>Right voice <span class="dot sun"></span>Same square</div>
+    </div>
+    <div id="duo-sources">
+      <div id="duo-choices" class="tabs" role="group" aria-label="Compare the pairings">
+        <button data-mode="twins" aria-pressed="true">Entangled</button><button data-mode="independent" aria-pressed="false">Independent</button><button data-mode="shuffle" aria-pressed="false">Shuffled</button>
+      </div>
+      <button id="duo-remix" class="text" hidden>Shuffle again ↻</button>
+      <span id="duo-source" aria-live="polite"></span>
+    </div>
+    <div class="timeline" id="duo-transport">
+      <button id="duo-play" class="start" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <button id="duo-restart" class="minimal" title="Restart" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+      <span id="duo-clock">0:00</span>
+      <div class="scrub"><canvas id="duo-score"></canvas><input type="range" id="duo-seek" min="0" max="32" step="0.00390625" value="0" aria-label="Duet position in seconds"></div>
+      <span class="end">0:32</span>
+      <button class="minimal" id="duo-loop" aria-label="Loop duet" title="Loop duet" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 11V9a4 4 0 0 1 4-4h12m-4-3 4 3-4 3m4 5v2a4 4 0 0 1-4 4H4m4 3-4-3 4-3"/></svg></button>
+      <label class="volume">Volume <input id="duo-volume" type="range" min="0" max="1" step=".01" value=".55"></label>
+    </div>
+    <div id="duo-printing" class="printing" hidden>
+      <div><span class="micro">Completed sculpture</span><p id="duo-size"></p></div>
+      <label>Width <select id="duo-width"><option value="150">150 mm</option><option value="180" selected>180 mm</option><option value="220">220 mm</option></select></label>
+      <button id="duo-stl" class="primary" disabled>Download STL ↓</button>
+      <p class="print-info">The gold threads form one solid bridge per shared square. More matches make a thicker bridge. The print version has thicker ribs and a common foot. Check the fine tips and supports in your slicer. The design still needs a physical print test.</p>
+    </div>
+  </section>
+  <div class="under"><p id="duo-tip"></p><div><a href="#twin-story">What’s entanglement? ↓</a><a href="#pair-game">Try the coin game ↓</a><button id="duo-data" class="text">Save the measurements ↓</button></div></div>
+  <section id="twin-story" class="story">
+    <div class="opening">
+      <h2>Why do they keep <em>meeting?</em></h2>
+      <p>Imagine two friends, each with their own chessboard. On every turn they move one square sideways, then one square up or down. After three turns, you ask them both, “Where did you land?”</p>
+      <p>Each walker uses five qubits. Four label the square and one acts as a coin that controls the moves. Reading a qubit gives one digit, 0 or 1. So each shot gives ten digits, five per walker.</p>
+      <p>In the <strong>Entangled</strong> recording, the two coins start as a Bell pair. If a perfect chip read them immediately, each coin would look random, but their answers would always match. The walk changes the coins. How often do the walkers still meet at the end?</p>
+    </div>
+    <div class="lesson">
+      <article>
+        <h3>Read one <em>pair of landings.</em></h3>
+        <p>The chip reads both walkers after the third turn. In each group of five digits, the first two give the row, the next two give the column, and the last records an up or down move.</p>
+        <p>Compare the first four digits on each side. When they match, both friends landed on the same square. That earns them a thread, even if they got there from different directions.</p>
+        <p>Use the arrows to step through the original entangled recording. See how often the two friends miss each other?</p>
+      </article>
+      <div class="duo-card" id="pair-card">
+        <div class="pair-head"><button id="pair-prev" aria-label="Previous pair">←</button><label>Pair <input id="pair-number" type="number" min="1" max="8192" value="1"> of 8,192</label><button id="pair-next" aria-label="Next pair">→</button></div>
+        <div class="pair-digits"><div>Left <b id="pair-a"></b><small id="pair-left"></small></div><div>Right <b id="pair-b"></b><small id="pair-right"></small></div></div>
+        <p id="pair-result" aria-live="polite"></p>
+        <button id="pair-match" class="text">Next match →</button>
+        <button id="pair-jump" class="text">Show in the duet ↑</button>
+      </div>
+    </div>
+    <details><summary>How can two digits give a row?</summary>
+      <p>Number the rows and columns from 0 to 7. Both friends start on row 4, with a wave spread over columns 2 and 6. Three moves from an even number always leave you on an odd number. Step off one edge and you wrap around to the other.</p>
+      <p>That leaves four possibilities on each axis. Read 00 as 1, 01 as 3, 10 as 5 and 11 as 7. For the last digit, 0 means up and 1 means down. So 11 10 1 means row 7, column 5, last move down.</p>
+    </details>
+    <div class="lesson">
+      <article>
+        <h3>Now change <em>the coins.</em></h3>
+        <p>An <strong>entangled</strong> pair has a joint state that can’t be reproduced by preparing the two sides separately, even with a shared random plan. The connection shows up in how their results fit together.</p>
+        <p><strong>Independent</strong> plays another IBM recording. Each coin started separately. Some squares are popular with both walkers, so they can still meet by chance.</p>
+        <p>In the ideal simulation, if you covered up one side, you couldn’t tell which version you were watching. Each friend has exactly the same odds of landing on each square in both versions. It’s how often they land <em>together</em> that changes.</p>
+        <p>Try <strong>Shuffled</strong> in the player. It keeps every answer but mixes up the right side, like shuffling a deck of cards. Each creature keeps its shape. Watch the threads between them.</p>
+      </article>
+      <div class="duo-card"><h4>How often did they meet?</h4><p class="pair-note">Same square, out of 8,192 pairs. The longest bar marks the most matches.</p>
+        <div id="pair-bars"></div>
+        <p class="pair-note" id="pair-diff"></p>
+        <button id="pair-try" class="text">Shuffle the recording ↑</button>
+      </div>
+    </div>
+    <details><summary>How close was the prediction?</summary>
+      <p>The ideal columns give the predicted match rates on a perfect chip. IBM columns show the measured rates. Each column below uses all 8,192 pairs from its recording. The shuffled column uses the current mix of the entangled recording.</p>
+      <div class="table-wrap"><table id="duo-table"><thead><tr><th>Match</th><th>Entangled<br>ideal</th><th>Entangled<br>IBM</th><th>Independent<br>ideal</th><th>Independent<br>IBM</th><th>Shuffled</th></tr></thead><tbody></tbody></table></div>
+      <p>Another batch of shots would give slightly different counts. Errors during a gate or the final reading can also change them. The two walks follow the same rules after the coins are ready, although those instructions translate into slightly different operations on the chip.</p>
+    </details>
+  </section>
+  <section id="pair-game" class="story">
+    <div class="opening">
+      <h2>Could they have <em>planned it?</em></h2>
+      <p>Suppose you and a friend each open an envelope and find the same number. That’s easy to arrange in advance. Matching squares alone can’t establish entanglement.</p>
+      <p>A separate test uses fresh pairs of coins. Try beating it with a plan of your own.</p>
+    </div>
+    <div class="lesson">
+      <article>
+        <h3>Can you win <em>all four?</em></h3>
+        <p>You and your friend are in separate rooms. Each of you gets one question, A or B. You answer 0 or 1. You can make a plan beforehand, but once the questions arrive you can’t talk.</p>
+        <p>You win if your answers <strong>match</strong>, with one twist. When you both get B, your answers must be <strong>different</strong>.</p>
+        <p>Tap the four answers to write a plan. The table tries it on every possible pair of questions.</p>
+      </article>
+      <div class="duo-card">
+        <div id="pair-plan"><span></span><span>Question A</span><span>Question B</span><strong>You</strong><button>0</button><button>0</button><strong>Friend</strong><button>0</button><button>0</button></div>
+        <div id="pair-trials"></div>
+        <p id="pair-score" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="opening">
+      <h3>There’s always <em>a catch.</em></h3>
+      <p>To win the first three combinations, your A must match both of your friend’s answers. Your B must match their A too. Now all four answers are the same. You lose B with B.</p>
+      <p>So even the cleverest plan wins at most <strong>3 out of 4</strong> when the questions are equally likely. Picking a different plan at random each round can’t improve that average.</p>
+    </div>
+    <div class="lesson">
+      <div class="duo-card check-chart"><h4>How often did they win?</h4><div id="check-bars"></div><p class="pair-note" id="check-count"></p></div>
+      <article>
+        <h3>What did <em>IBM</em> get?</h3>
+        <p>Each round starts with a fresh Bell pair. A and B stand for two ways to measure a qubit, like turning a dial before the readout. The angles favour matching for the first three question pairs and opposite answers for B with B.</p>
+        <p id="check-text"></p>
+        <p>That’s the strange part of entanglement. Neither friend can choose the answer the other gets or use it to send a message. You see the pattern only when you compare their records.</p>
+      </article>
+    </div>
+    <details><summary>What does the test establish?</summary>
+      <p>The test is called the CHSH game. Four circuits prepare the same kind of starting pair on the same two physical qubits. Each circuit uses one combination of questions and reads a fresh pair immediately, before any walk begins.</p>
+      <div class="table-wrap"><table id="check-table"><thead><tr><th>Questions</th><th>Left dial</th><th>Right dial</th><th>Win if</th><th>Wins</th><th>Rounds</th></tr></thead><tbody></tbody></table></div>
+      <p id="check-math"></p>
+      <p>The score is evidence for entanglement in the coin preparation, assuming the chip implements the measurements as intended. The qubits share a chip and the questions ran in groups. This setup can’t rule out communication inside the device. This check doesn’t establish how long entanglement lasted during the walks.</p>
+      <p><a href="https://quantum.cloud.ibm.com/docs/en/tutorials/chsh-inequality" target="_blank" rel="noreferrer">Read IBM’s guide to the CHSH test ↗</a></p>
+    </details>
+    <details><summary>How do the numbers become art and sound?</summary>
+      <p>Each creature grows 16 spiral arms, one for each reachable square. More visits give that arm more reach. Every matched square adds a gold thread to its bundle. The replay keeps IBM’s order. The colours, curves and pace of 256 pairs a second are artistic choices.</p>
+      <p>Each quarter of a second contains 64 pairs. The first pair sets the melody. The left square picks a low note. If the last moves agree, the right voice plays a fifth above it. If they disagree, the right square picks a higher reply an eighth of a second later. A glassy chime rings when seven or more pairs in the group meet. The soft chords underneath are composed by hand.</p>
+      <p>Shuffling preserves both lists of landings but changes which results share a moment. The diagram, music and printable bridges all follow the selected pairing.</p>
+    </details>
+    <details><summary>Where did the recording come from?</summary><p id="duo-credit"></p>
+      <p>The chip prepares the linked coins in the Bell state (|00⟩ + |11⟩) / √2. Each independent coin starts in (|0⟩ + i|1⟩) / √2. Each side then plays the same three-turn walk as Ghost Reef. Every shot is kept. There’s no error mitigation or filtering.</p>
+      <button id="duo-export" class="text">Download both walks and the four coin checks ↓</button>
+    </details>
+    <div class="listen-again"><button id="duo-again" class="primary">Play the twins again ↑</button><a href="#duo-player">Back to the player ↑</a></div>
+  </section>
+</main>

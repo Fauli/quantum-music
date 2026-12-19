@@ -1144,11 +1144,13 @@
   "statistics": {
     "shots": 1024,
     "register_agreement": 0.0,
+    "mean_bit_agreement": 0.0,
     "pitch_bit_agreement": 0.0,
+    "pitch_value_agreement": 0.0,
     "rhythm_bit_agreement": 0.0
   },
   "ideal_circuit_diagnostics": {
-    "ideal_entanglement_entropy_bits": 3.9999999999999982
+    "ideal_entanglement_entropy_bits": 3.9999999999999987
   },
   "note_counts": {
     "Quantum Bass": 76,

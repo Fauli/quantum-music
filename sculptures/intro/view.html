@@ -1,0 +1,182 @@
+<main class="shell" id="intro-view" hidden>
+  <section class="qi-hero">
+    <article>
+      <p class="micro">General intro · Quantum computing</p>
+      <h1>Where did that <em>note</em> come from?</h1>
+      <p>In Ghost Reef, a walker takes three turns on a board. An IBM quantum computer played the game 8,192 times. Each try is called a <strong>shot</strong>.</p>
+      <p>Shot 8 came back as <strong>11101</strong>. The studio turned those five digits into a gold bud and a bell playing E5. How did the chip come up with those digits?</p>
+      <button class="qi-next" id="qi-start">Try a single qubit ↓</button>
+    </article>
+    <section class="qi-card qi-receipt" aria-label="One real Ghost Reef result">
+      <div class="qi-row"><span class="micro">IBM 3 · Ghost Reef</span><span id="qi-number"></span></div>
+      <div id="qi-bits"></div>
+      <div class="qi-row" id="qi-strip" role="group" aria-label="First twelve shots from IBM 3"></div>
+      <div class="qi-row qi-small"><span>Pick a shot above</span><span>Gold means a bell</span></div>
+      <div id="qi-note" aria-live="polite"></div>
+      <div class="qi-replay"><button id="qi-hear">▶ Hear E5</button><button class="text" id="qi-see">See this shot in Ghost Reef →</button></div>
+      <span role="status" id="qi-audio-error"></span>
+    </section>
+  </section>
+  <div class="qi-reading">
+    <nav class="qi-index" aria-label="General intro chapters">
+      <a href="#qi-qubit">Qubits</a><a href="#qi-lab">Interference</a><a href="#qi-shots">Measurements</a><a href="#qi-pair">Entanglement</a><a href="#qi-tour">Studio guide</a>
+    </nav>
+    <section class="lesson" id="qi-qubit">
+      <article>
+        <h2>What does the <em>chip</em> do?</h2>
+        <p>A quantum computer uses the way waves reinforce or cancel each other to change which answers are likely. The trick in writing a program is to make a useful answer easier to get. Start with the smallest possible answer, one digit.</p>
+        <p>A <strong>bit</strong> is a 0 or a 1. A <strong>qubit</strong> is a physical system that a quantum computer can control and read as a bit. On IBM’s chip, tiny superconducting electrical circuits cooled close to absolute zero act as qubits.</p>
+        <p>A program prepares the qubit, changes it with a series of operations called <strong>gates</strong>, then measures it. That list of instructions is a <strong>circuit</strong>. One trip through it is a <strong>shot</strong>.</p>
+        <p>Here’s a puzzle. Two different ways of preparing a qubit both give a 50/50 result. Add exactly the same gate to both programs and one always gives 0, the other always gives 1. What changed?</p>
+      </article>
+      <article class="qi-card">
+        <h3>What can a qubit remember?</h3>
+        <p>Picture an arrow for each possible answer. Its length and direction together represent a number called an <strong>amplitude</strong>. Multiply the length by itself to get the chance of that answer. That’s what “square the length” means.</p>
+        <div class="qi-arrows" aria-label="Equal lengths give equal chances. Only the direction of the second arrow changes.">
+          <span>Before the extra gate</span><span>0</span><span>1</span>
+          <span>Same direction</span><b>→</b><b>→</b>
+          <span>Opposite directions</span><b>→</b><b>←</b>
+          <span>Chance in either case</span><span>50%</span><span>50%</span>
+        </div>
+        <p>Each arrow here has length about 0.707. Multiply 0.707 by 0.707 and you get about 0.5, or 50%. Both possibilities contribute to the same state, a <strong>superposition</strong>.</p>
+        <p>The angle between the arrows is the <strong>relative phase</strong>. A direct reading gives just one digit. An extra gate can turn that hidden angle into a change in the odds.</p>
+      </article>
+    </section>
+    <details>
+      <summary>What actually ran on IBM’s machine?</summary>
+      <p>A program on an ordinary computer described the walk as a circuit. A compiler translated those instructions into gates that the chosen IBM chip could perform. The hardware applied those gates and read five qubits at the end.</p>
+      <p>One circuit can run thousands of times. IBM calls a submitted batch of work a <strong>job</strong>. The Ghost Reef job labelled IBM 3 produced 8,192 five-digit answers. The order matters for the rhythm. A tally alone would tell you how many bells to expect, but you couldn’t tell when to play them.</p>
+    </details>
+    <section id="qi-lab">
+      <div class="opening">
+        <h2>How can two ways to get 0 <em>cancel?</em></h2>
+        <p>Start at 0. A gate called H, short for Hadamard, makes the chances equal. Turn the second arrow, then apply H again. For a final 0, H adds the two contributions. For a final 1, it takes their difference.</p>
+        <p>Imagine both arrows spinning together. The height of each tip traces a wave. Try <strong>0°</strong>, then <strong>180°</strong>. See how the two waves combine in gold.</p>
+      </div>
+      <div class="qi-lab-grid qi-card">
+        <div>
+          <div class="qi-circuit" aria-label="One-qubit circuit">
+            <span>Start 0</span><span>H</span><span id="qi-gate">90°</span><span hidden id="qi-mid">Read</span><span>H</span><span>Read</span>
+          </div>
+          <div class="qi-row qi-small"><span>Two contributions to 0</span><span id="qi-angles"></span></div>
+          <svg viewBox="0 0 480 194" id="qi-waves" role="img" aria-label="Two amplitudes for a final zero and their sum">
+            <defs>
+              <pattern id="qi-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#99cfcd" stroke-opacity=".09"/></pattern>
+              <filter id="qi-glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+            </defs>
+            <rect width="480" height="194" fill="url(#qi-grid)"/>
+            <path d="M0 41H480M0 138H480" stroke="#456368" stroke-dasharray="3 5"/>
+            <path id="qi-one" stroke="#83eada" stroke-width="3.4" fill="none"/>
+            <path id="qi-two" stroke="#dca2ff" stroke-width="3.4" stroke-dasharray="8 5" fill="none"/>
+            <g id="qi-result" fill="none" stroke="#ffc17d">
+              <path id="qi-halo" stroke-width="7" filter="url(#qi-glow)" opacity=".56"/>
+              <path id="qi-sum" stroke-width="3.6"/>
+            </g>
+            <text x="240" y="144" id="qi-gap" text-anchor="middle" fill="#cee0e0" font-size="17">Two separate outcomes</text>
+          </svg>
+          <div class="qi-small" id="qi-wave-caption"></div>
+          <label class="qi-angle">Phase <input type="range" min="0" max="180" value="90" id="qi-phase" step="1"><output id="qi-degrees" for="qi-phase"></output></label>
+          <div class="tabs" id="qi-presets" role="group" aria-label="Phase examples">
+            <button data-angle="0">0° · Line up</button><button data-angle="90">90°</button><button data-angle="180">180° · Cancel</button>
+          </div>
+          <label class="qi-toggle"><input id="qi-measure" type="checkbox"> Measure halfway, before the second H</label>
+        </div>
+        <div>
+          <span class="micro">Ideal prediction · One qubit</span>
+          <div id="qi-probabilities" aria-live="polite">
+            <div class="qi-row"><span>Chance of 0</span><strong id="qi-zero"></strong></div>
+            <div class="qi-track"><div id="qi-fill"></div></div>
+            <div class="qi-row"><span>Chance of 1</span><strong id="qi-other"></strong></div>
+          </div>
+          <p id="qi-reason"></p>
+          <p id="qi-insight"></p>
+        </div>
+      </div>
+      <details>
+        <summary>Why draw arrows as waves? And where does the percentage come from?</summary>
+        <p>Imagine each arrow turning at the same speed. Plot the height of its tip over one turn and you get a wave. Turning both arrows together keeps their angle apart unchanged. Those curves illustrate the maths. The sound you hear comes later, from the browser.</p>
+        <p>After the first H, each arrow has length 1/√2, about 0.707. Squaring gives ½. For the final answer 0, the second H scales each contribution by another 1/√2. That leaves two arrows of length ½.</p>
+        <p>At 0°, their lengths add to 1. At 180°, they cancel. At 90°, the arrows form a right angle. Pythagoras gives the squared length directly, ½² + ½² = ½. In general, P(0) = (1 + cos φ) / 2, where φ is the relative phase. For 1, the second H subtracts the arrows instead. The two probabilities always add to 1.</p>
+        <p>A halfway measurement in the 0/1 basis leaves the qubit in the state for the answer it gave. H turns either state into equal odds. The formula above applies only when that extra measurement is off.</p>
+      </details>
+    </section>
+    <section class="lesson" id="qi-shots">
+      <article>
+        <h2>What comes out of <em>one shot?</em></h2>
+        <p>For this one-qubit circuit, one final digit. Try a single shot, then 100. Set the phase to 90° to try even odds. A 50% chance doesn’t promise exactly 50 zeros. Even a fair coin can land heads six times in a row.</p>
+        <p>The percentage is a prediction. The grid shows random samples drawn from those odds in this browser. Change the circuit above and the count starts over.</p>
+        <p>A real chip adds another source of variation. The state can drift, a gate can miss its target, or the readout can report the wrong digit. More shots help estimate what the chip does. They can’t fix a consistent error.</p>
+      </article>
+      <div class="qi-card">
+        <span class="micro">Browser simulation · No IBM time</span>
+        <h3 id="qi-predict"></h3>
+        <div id="qi-samples" aria-hidden="true"></div>
+        <p id="qi-count" role="status"></p>
+        <div class="qi-actions"><button id="qi-once">1 shot</button><button id="qi-many">100 shots</button><button class="text" id="qi-reset">Clear</button></div>
+        <p class="qi-small">Gold is 0. Blue is 1. The grid keeps the latest 100 answers. The count includes every shot at this setting.</p>
+        <a href="#qi-lab">Change the phase ↑</a>
+      </div>
+    </section>
+    <section class="lesson" id="qi-pair">
+      <article>
+        <h2>What changes with <em>two qubits?</em></h2>
+        <p>One shot can now give 00, 01, 10 or 11. In the ideal circuit, the pair has an amplitude for each of these four answers. With five qubits there are 32 possible strings. Each shot still returns only one string.</p>
+        <p>Sometimes a pair has a state that can’t be built by preparing each qubit separately, even with a shared random plan. That’s <strong>entanglement</strong>. Looking at either qubit alone can miss the most interesting fact about the pair.</p>
+        <p>Take two ordinary bits that always match. That’s easy to arrange by copying the first bit. What happens if each side gets to change the question it asks?</p>
+      </article>
+      <section class="qi-card" aria-label="Comparing two ways to prepare matching pairs">
+        <span class="micro">Ideal predictions · Two qubits</span>
+        <h3>Can a copy do the same thing?</h3>
+        <p>For the copy, a coin toss picks 00 or 11. For the Bell pair, the two possibilities form a superposition. A choice of how to read a qubit is called a <strong>measurement basis</strong>. Try a different basis by adding H to both qubits just before reading them.</p>
+        <div class="tabs" id="qi-basis" role="group" aria-label="Measurement basis">
+          <button aria-pressed="true">Read directly</button><button aria-pressed="false">H on both, then read</button>
+        </div>
+        <div class="qi-pairs" id="qi-table" aria-live="polite"></div>
+        <p id="qi-why"></p>
+        <p>That compares two specific preparations. The coin game in Entangled Twins goes further. It tests four combinations of questions against every possible advance plan. Neither side can send a message by choosing its question.</p>
+        <button class="text" data-go="twins">Open Entangled Twins →</button>
+      </section>
+    </section>
+    <section class="lesson" id="qi-real">
+      <article>
+        <h2>Back to <em>11101.</em></h2>
+        <p>The reef’s program describes a walker on a board. Each turn moves one square sideways and one up or down. The direction comes from a qubit that acts like a coin. Routes that end at the same square with the same final coin can interfere, just like the two waves above.</p>
+        <p>Reading the coin after every move would change the walk. The chip records the finish. The dots moving across the board in the walkthrough are a simulation of possible moves.</p>
+      </article>
+      <article>
+        <h3>Why did that answer get a bell?</h3>
+        <p>Starting from an even number, three moves leave an odd number. So each coordinate has just four possible endings. The codes 00, 01, 10 and 11 stand for 1, 3, 5 and 7. In <strong>11 10 1</strong>, that gives row 7, column 5. The last 1 means down.</p>
+        <p>From row 4, the only way to row 7 in three turns is <strong>4 → 5 → 6 → 7</strong>. The last move has to be <em>up</em>. Something went wrong. Those digits can’t tell you where.</p>
+        <p id="qi-stats"></p>
+        <p>The program in the browser gives each of those results a gold bud and a note. The note, shape, colours and tempo are artistic choices. The IBM recordings stay the same every time you press Play.</p>
+      </article>
+    </section>
+    <details>
+      <summary>Why use a quantum computer if a laptop can simulate this?</summary>
+      <p>A laptop can calculate the ideal odds for these small examples. A real chip also reveals how close its measurements come to those predictions. That gap supplies the bells in Ghost Reef.</p>
+      <p>Each extra qubit doubles the list of possible strings. Keeping an amplitude for every string can get expensive very quickly. Some circuits have shortcuts, including the separate pairs in MIDI Lab. A large number of qubits alone says little about speed. A useful quantum algorithm needs a way to make informative answers likely enough to measure.</p>
+    </details>
+    <details>
+      <summary>What does a difference of 8% mean?</summary>
+      <p>Suppose two boxes should get 50% each. In a recording they get 58% and 42%. Moving eight percentage points from the first box to the second restores the prediction. The <strong>total variation distance</strong> is 8%.</p>
+      <p>In Ghost Reef each box is a square. The calculation ignores the final direction. It compares two whole patterns and can’t say which shots were faulty. The bell count asks a different question about each shot. Do its square and direction fit together?</p>
+    </details>
+    <section id="qi-tour">
+      <h2>What would you like to <em>try?</em></h2>
+      <div class="qi-links">
+        <button data-go="reef"><strong>Ghost Reef</strong>Follow two routes to the same square. Make them cancel.</button>
+        <button data-go="midi"><strong>MIDI Lab</strong>Pick the second bass note and find the three digits that chose B♭.</button>
+        <button data-go="twins"><strong>Entangled Twins</strong>Shuffle the pairings. Watch what changes between the two creatures.</button>
+        <button data-go="braid"><strong>Singing Braid</strong>Flip one crossing and hear the ending switch from strings to bells.</button>
+        <button data-go="ink"><strong>Ghost Ink</strong>Hide a drawing among thousands of lights. Sort by the marker bit to find it again.</button>
+        <button data-go="shaders"><strong>Shader Lab</strong>Drag the divider to see what the recorded pairs add to the image.</button>
+        <button data-go="eraser"><strong>Quantum Eraser</strong>Sort by a second qubit to reveal two opposite patterns.</button>
+        <button data-go="wildfire"><strong>Quantum Wildfire</strong>Light one tree. Try the same round without a spark.</button>
+        <button data-go="rewind"><strong>Quantum Rewind</strong>Reverse six rounds. Flip one phase and see what still comes home.</button>
+        <button data-go="rsa"><strong>RSA in miniature</strong>Listen for a repeating pattern. Can it tell you which two primes made a number?</button>
+      </div>
+      <p>Read IBM’s <a href="https://www.ibm.com/think/topics/quantum-computing" target="_blank" rel="noreferrer">guide to the hardware</a> or its lessons on <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/single-systems/quantum-information" target="_blank" rel="noreferrer">one qubit</a>, <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/quantum-circuits/circuits" target="_blank" rel="noreferrer">circuits</a> and <a href="https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/multiple-systems/quantum-information" target="_blank" rel="noreferrer">joint states</a>.</p>
+      <a href="#intro-view">Back to the beginning ↑</a>
+    </section>
+  </div>
+</main>

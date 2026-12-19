@@ -1,0 +1,96 @@
+<main id="ink-view" class="shell" hidden>
+  <div class="headline">
+    <div><h1>Ghost <em>Ink</em></h1><p id="gi-lead">Hide a drawing in a swarm of lights. One bit gives it away.</p></div>
+    <div id="gi-actions">
+      <button class="text" id="gi-share">Copy hidden link</button>
+      <button class="primary" id="gi-edit">✎ Make a drawing</button>
+    </div>
+  </div>
+  <section id="gi-stage" aria-label="Ghost Ink studio">
+    <div id="gi-screen">
+      <canvas id="gi-swarm" aria-label="Lights from recorded quantum measurements"></canvas>
+      <div class="caption" id="gi-caption"><span class="micro">IBM Kingston · Replay</span><span id="gi-count"></span></div>
+      <div class="camera" id="gi-tools">
+        <button id="gi-save" title="Save artwork" aria-label="Save artwork as PNG"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+        <button id="gi-full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      </div>
+      <div id="gi-board" hidden>
+        <div id="gi-stamps">
+          <button id="gi-moth">Moth</button><button id="gi-whale">Whale</button><button id="gi-snail">Snail</button>
+          <form id="gi-type"><input id="gi-word" type="text" maxlength="9" autocomplete="off" placeholder="Your word" aria-label="Word to draw" required><button type="submit">Stamp</button></form>
+        </div>
+        <canvas id="gi-paper" aria-label="Draw here with a finger or pointer, or stamp a word above"></canvas>
+        <div id="gi-brush">
+          <button id="gi-pen" aria-pressed="true">Brush</button><button id="gi-rub" aria-pressed="false">Erase</button>
+          <button id="gi-undo">Undo</button><button id="gi-clear">Clear</button>
+        </div>
+      </div>
+    </div>
+    <div id="gi-dock">
+      <div class="tabs" id="gi-filter" role="group" aria-label="Filter by marker">
+        <button>Hide <span>· Both</span></button><button>Reveal <span>· A</span></button><button>Invert <span>· B</span></button>
+      </div>
+      <div class="gi-right">
+        <select id="gi-source" aria-label="Marker reading"><option value="erase">Erase path</option><option value="path">Keep path</option></select>
+        <button id="gi-pause" aria-label="Pause animation">Ⅱ</button>
+        <button id="gi-audio" aria-pressed="false">♫ Sound off</button>
+      </div>
+    </div>
+    <div id="gi-apply" hidden>
+      <p>Draw or stamp a word. Each stamp replaces the canvas.</p>
+      <button id="gi-cancel" class="text">Cancel</button><button id="gi-done" class="primary">Light it up →</button>
+    </div>
+  </section>
+  <div class="under gi-under"><p id="gi-info" role="status"></p><button class="text" id="gi-why">Where did the lights go? ↓</button></div>
+  <div id="gi-copy" hidden><label>Anyone with the link can reveal this drawing. <input readonly aria-label="Hidden drawing link" id="gi-link"></label></div>
+  <section class="story" id="gi-story">
+    <div class="opening">
+      <h2>How can a picture hide <em>in plain sight?</em></h2>
+      <p>Try <strong>Hide</strong>, then <strong>Reveal</strong>. Every light left on the screen was already in the swarm. The only trick is knowing which ones to keep.</p>
+      <p>IBM’s chip never saw your drawing. It ran a two-qubit experiment called a <strong>quantum eraser</strong>. Each attempt gave two bits, like <strong>10</strong>. The right bit decides whether a light shines. The left bit, called the marker, puts that light in group A or B.</p>
+      <p>The browser borrows results from two settings of the experiment. A pixel inside your drawing gets a result from one setting. An empty pixel gets one from the other. In both settings, about half the results shine. The surprise is which group they belong to.</p>
+    </div>
+    <div class="lesson">
+      <article>
+        <h3>Count the <em>lights.</em></h3>
+        <p>Look at the two bars. Each starts with 1,024 attempts. Hide counts every bright answer. Reveal only counts bright answers in A. Invert only counts bright answers in B.</p>
+        <p id="gi-conclusion"></p>
+        <button class="text" id="gi-look">See this filter on the drawing ↑</button>
+      </article>
+      <div class="duo-card gi-evidence">
+        <span class="micro" id="gi-basis"></span>
+        <div class="tabs" id="gi-demo" role="group" aria-label="Filter the original measurements"><button>Both</button><button>A only</button><button>B only</button></div>
+        <div id="gi-bars" aria-live="polite"></div>
+        <button id="gi-change">Try Keep path</button>
+      </div>
+    </div>
+    <div class="lesson">
+      <article>
+        <h3>Why do the groups <em>swap?</em></h3>
+        <p>Imagine two ways for the first qubit to end up bright. Each has a wave. The second qubit tags the two routes. Read that tag directly with <strong>Keep path</strong> and the routes stay distinguishable. Sorting the shots does very little.</p>
+        <p><strong>Erase path</strong> mixes the two tags before reading them. Now neither answer tells you the route. For A, the waves add. For B, one wave flips sign. In the ink setting the waves line up for A. The paper setting turns one wave halfway around, so it’s B’s turn to shine.</p>
+        <p>Keep path loads a different pair of recordings. Sorting A and B just filters the current ones. Nothing changes a result after the chip has recorded it.</p>
+      </article>
+      <div class="duo-card gi-evidence">
+        <span class="micro">Follow one attempt</span>
+        <div class="tabs" id="gi-sample" role="group" aria-label="Sample location"><button>Ink</button><button>Paper</button></div>
+        <div id="gi-readout"></div>
+        <p id="gi-meaning" aria-live="polite"></p>
+        <div class="gi-shot"><button id="gi-back" aria-label="Previous attempt">←</button><label>Shot <input id="gi-index" type="number" min="1" max="1024" value="1" required> of 1,024</label><button id="gi-next" aria-label="Next attempt">→</button></div>
+      </div>
+    </div>
+    <details><summary>Did IBM really run a circuit for each pixel?</summary>
+      <p id="gi-origin"></p>
+      <p>The drawing is 160 by 88 pixels. Each pixel gets three spots. The browser shuffles a list of shot numbers 1 to 1,024, deals them out and repeats with a new shuffle each time the list runs out. The shuffle always starts the same way. The art reuses shots. The bars above count the original measurements just once.</p>
+      <p>The sky, orbit lines, colours and the way the points move are illustrations. Only the two recorded bits control whether a spot lights up and which group it belongs to.</p>
+    </details>
+    <details><summary>How does the drawing make music?</summary>
+      <p>Turn on sound and watch the light sweep from left to right. Every quarter of a second it reads a strip five pixels wide, split into eight bands from top to bottom. The band with the most visible points picks a note. Higher bands play higher notes. More lights make a louder note. A strip with no lights stays silent.</p>
+      <p>The bell sound, scale and low chords come from the studio. Change the filter to hear the shape of the drawing or the space around it. One pass takes eight seconds.</p>
+    </details>
+    <details><summary>What’s in a hidden link?</summary>
+      <p>The link carries the drawing itself, including any words drawn on the canvas. Nothing needs uploading. It opens with both groups together. Anyone with the link can reveal it. Use it for a surprise, never for a secret. Making a drawing and playing it back work locally.</p>
+    </details>
+    <div class="listen-again gi-end"><button id="gi-return" class="primary">Back to Ghost Ink ↑</button><button id="gi-eraser" class="text">See the full Quantum Eraser experiment →</button></div>
+  </section>
+</main>

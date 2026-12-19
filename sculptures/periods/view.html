@@ -1,0 +1,126 @@
+<section id="rsa-view" hidden>
+  <section class="rp-stage" aria-label="Recorded classroom examples">
+    <div class="rp-tools">
+      <div id="rp-number" class="tabs" role="group" aria-label="Number to factor"><button>15</button><button>21</button></div>
+      <div id="rp-mode" class="tabs" role="group" aria-label="Final operation"><button>With interference</button><button>Without</button></div>
+      <button id="rp-play" class="primary">▶ Play the pattern</button>
+    </div>
+    <div class="rp-sky">
+      <div class="rp-key"><span>● IBM Kingston</span><span>━ Ideal prediction</span><span>4,096 shots</span></div>
+      <div class="rp-plot">
+        <canvas id="rp-glass" aria-hidden="true"></canvas>
+        <div id="rp-bins" role="group" aria-label="Eight results. Choose a column to inspect its count."></div>
+      </div>
+    </div>
+    <div class="rp-line"><span id="rp-count" aria-live="polite"></span><button class="text" id="rp-raw-link">Read a shot ↓</button></div>
+  </section>
+  <div class="rp-line rp-below"><span id="rp-summary"></span><a href="#rp-size">How big a key could this chip handle? ↓</a></div>
+  <div class="story">
+    <section id="rp-guide" class="opening">
+      <h2>What does this have to do with <em>RSA?</em></h2>
+      <p>Seven times three is 21. Now try going backwards. Which two prime numbers make 91? A prime is a whole number greater than 1 that divides evenly only by itself and 1. Even with two digits, it might take a moment to spot 7 × 13.</p>
+      <p>Imagine the same puzzle with hundreds of digits. In RSA, the product of two large primes is usually part of the public key. It’s called the <strong>modulus</strong>. Anyone can use the public key to check a signature. Knowing the two primes would let someone reconstruct the private key and sign messages too.</p>
+      <p>Count the binary digits of the modulus to get the key size. For example, <strong>21 = 10101</strong> in binary, so it takes five bits. RSA-2048 uses 2,048 bits.</p>
+      <p>Shor’s algorithm turns the factoring puzzle into a search for a repeating pattern. These two examples use small numbers with known answers. The chip gave one answer per try, called a <strong>shot</strong>. The eight columns count how often each answer came up. The spacing of the peaks is the clue. The browser does the arithmetic below.</p>
+    </section>
+    <section class="lesson">
+      <article>
+        <h3>What <em>repeats?</em></h3>
+        <p id="rp-rule"></p>
+        <p>That repeat length is the <strong>period</strong>. It’s easy to spot here. The point of a quantum experiment is to see how a repeat hidden inside a calculation can show up in the odds of different answers.</p>
+        <p id="rp-shortcut"></p>
+      </article>
+      <div class="rp-card">
+        <span class="micro">Arithmetic in your browser</span>
+        <div id="rp-cycle" role="group" aria-label="Remainders at steps zero through seven"></div>
+        <p id="rp-equation" aria-live="polite"></p>
+        <button id="rp-step">Next step →</button>
+      </div>
+    </section>
+    <section class="lesson">
+      <article>
+        <h3>Where do the <em>peaks</em> come from?</h3>
+        <p>Three qubits label eight steps, numbered 0 to 7. Other qubits hold the remainder or a code for it. Choose <strong>Without</strong> to see what happens when the chip reads the step directly. Every step should be equally likely.</p>
+        <p>Choose <strong>With interference</strong> and the chip mixes the steps before reading them. That last operation is called an <strong>inverse quantum Fourier transform</strong>. Each column now tests a different rhythm. Contributions with the same remainder can reinforce or cancel. A regular spacing between steps creates peaks in particular columns.</p>
+        <p id="rp-peaks"></p>
+        <button class="text" id="rp-compare"></button>
+      </article>
+      <div class="rp-card">
+        <span class="micro">Compare three possible rhythms</span>
+        <h3>Which period fits?</h3>
+        <p>Try a period. The gold marks predict where the peaks should fall. The teal bars show the IBM recording with interference.</p>
+        <div id="rp-period" class="tabs" role="group" aria-label="Try a period"><button>2</button><button>3</button><button>4</button></div>
+        <div id="rp-fit" aria-hidden="true"></div>
+        <p id="rp-distance" aria-live="polite"></p>
+        <button id="rp-best">Show the closest fit</button>
+        <p class="rp-fine">This compares three known patterns. The gap, or total variation distance, is the share of probability that would have to move between columns to match the prediction. Zero means a perfect match.</p>
+      </div>
+    </section>
+    <section class="lesson">
+      <article>
+        <h3>Why does a note go <em>quiet?</em></h3>
+        <p id="rp-pairs"></p>
+        <p>Each arrow stands for a contribution to one column. Its direction is called its <strong>phase</strong>. The white dot is the start. Follow the arrows to the gold ring. If they point the same way, the total gets longer. If they point opposite ways, the total can disappear.</p>
+        <p>A longer total makes that column more likely to come up on the chip. In this diagram each arrow has length ⅛. Square the distance between the dot and the ring to get the chance of that column and remainder together. Add the chances for all remainders to get the height of the gold marks.</p>
+        <p class="rp-fine">These arrows come from the ideal calculation. The chip returned bits. It didn’t record arrows.</p>
+      </article>
+      <div class="rp-card">
+        <span class="micro">Final mix · Just the steps that leave 1</span>
+        <div id="rp-target" role="group" aria-label="Select a frequency column"></div>
+        <div id="rp-vectors" aria-hidden="true"></div>
+        <p id="rp-cancel" aria-live="polite"></p>
+      </div>
+    </section>
+    <section class="lesson">
+      <article>
+        <h3>How does that give <em>two factors?</em></h3>
+        <p id="rp-half"></p><p id="rp-square"></p>
+        <p>Try the two neighbours of the square root. For each one, find the largest whole number that divides both it and the original number. That’s the greatest common divisor.</p>
+      </article>
+      <div class="rp-card">
+        <span class="micro">Ordinary arithmetic · Best of the three fits</span>
+        <div id="rp-work"></div>
+        <button id="rp-reveal">Calculate the factors</button>
+        <div id="rp-answer" aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="rp-size" class="lesson">
+      <article>
+        <h2>How big could it <em>go?</em></h2>
+        <p><strong>There’s no reliable maximum RSA size for this chip.</strong> Kingston has 156 programmable qubits. They’re noisy. A long calculation needs reliable qubits, often called logical qubits, protected by error correction. Protecting one can take many physical qubits.</p>
+        <p>The largest example here is <strong>21</strong>. Written in binary it’s <strong>10101</strong>, just five bits. Its circuit already knows the three possible remainders. It can’t take an arbitrary five-bit number. Neither example breaks a real RSA key.</p>
+        <p>The calculator counts the working space for one published design. A calculation can fit on a chip and still fail if errors pile up before the last step. Extra minutes let the chip repeat the experiment more often. They don’t make each step more reliable.</p>
+      </article>
+      <div class="rp-card">
+        <span class="micro">Width only · Hypothetical perfect qubits</span>
+        <h3>How many qubits?</h3>
+        <label class="rp-field">Modulus length in bits <input id="rp-width" type="number" min="4" max="8192" step="1" value="2048" required></label>
+        <div id="rp-presets" class="tabs" role="group" aria-label="Example key lengths"><button>5</button><button>76</button><button>77</button><button>2048</button><button>4096</button></div>
+        <output id="rp-width-result" for="rp-width"></output>
+        <p>Beauregard’s design uses twice the bit length plus three qubits. The two tiny demonstrations above use different, specially simplified circuits.</p>
+        <p class="rp-fine">At 76 bits that formula needs 155 perfect qubits. At 77 it needs 157. That boundary is only a count of wires on paper. It isn’t a claim that Kingston can factor a 76-bit number.</p>
+      </div>
+    </section>
+    <details id="rp-raw"><summary>What exactly came back from IBM?</summary>
+      <p id="rp-meta"></p>
+      <div class="rp-shot"><button id="rp-prev" aria-label="Previous recorded shot">←</button><label>Shot <input type="number" id="rp-index" min="1" max="4096" value="1" required> of 4,096</label><button id="rp-next" aria-label="Next recorded shot">→</button></div>
+      <div id="rp-bits"></div><p id="rp-meaning"></p>
+      <p>Every shot counts, including unexpected answers. Each measurement setting ran as a separate circuit. The compiler can place them on different parts of the chip, so hardware errors can vary too.</p>
+      <button id="rp-download" class="text">Download all four recordings and predictions ↓</button>
+    </details>
+    <details><summary>How much of this calculation was known in advance?</summary>
+      <p>Both examples are classroom versions of the period-finding part of Shor’s algorithm. For 15, multiplication by 2 just rotates four binary digits. Four multiplications bring the digits back to their starting positions. For 21, the only remainders the circuit needs are 1, 4 and 16. Two qubits label them.</p>
+      <p>Those shortcuts build the repeating structure into the instructions. The chip tests whether the predicted interference appears. The comparison with three patterns and the factor checks run locally. There’s no search for an unknown real key.</p>
+      <p>The examples follow <a href="https://quantum.cloud.ibm.com/docs/en/tutorials/shors-algorithm" target="_blank" rel="noreferrer">IBM’s lesson on 15</a> and <a href="https://arxiv.org/abs/2103.13855" target="_blank" rel="noreferrer">Skosana and Tame’s demonstration for 21</a>. Both examples here use three step qubits so the charts have the same eight columns.</p>
+    </details>
+    <details><summary>What about RSA-2048?</summary>
+      <p>RSA-2048 has a 617-digit modulus. It’s far beyond these demonstrations. A 2025 study by Craig Gidney estimated under a week with fewer than a million noisy qubits under specific assumptions about error rates, timing and error correction. That’s a proposal for a future machine, with a different design from the width calculator. It isn’t an observed runtime or a minimum requirement.</p>
+      <p>More time on the same noisy chip lets it repeat a short circuit more often. Repetition can sharpen a count. It can’t protect a long calculation from errors along the way.</p>
+      <p><a href="https://www.rfc-editor.org/rfc/rfc8017.html#section-3.1" target="_blank" rel="noreferrer">RSA public keys</a> · <a href="https://quantum.cloud.ibm.com/computers?system=ibm_kingston" target="_blank" rel="noreferrer">Kingston’s specifications</a> · <a href="https://arxiv.org/abs/quant-ph/0205095" target="_blank" rel="noreferrer">Beauregard’s qubit count</a> · <a href="https://arxiv.org/abs/2505.15917" target="_blank" rel="noreferrer">Gidney’s estimate</a></p>
+    </details>
+    <details><summary>How do the measurements become music?</summary>
+      <p>Each column has its own note. Its height and volume follow the share of shots that landed there. The gold marks show the ideal prediction. The instrument, colours, pitch choices and playback speed come from the studio. Play both versions and listen for the quiet notes.</p>
+    </details>
+    <div class="listen-again rp-end"><button class="primary" id="rp-again">Back to the instrument ↑</button><button class="text" id="rp-eraser">Explore Quantum Eraser →</button></div>
+  </div>
+</section>

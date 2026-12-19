@@ -10,7 +10,7 @@ from unittest.mock import patch
 from qiskit.providers.fake_provider import GenericBackendV2
 
 from main import main
-from quantum_engine import QuantumConfig, measurement_statistics, sample_ibm
+from quantum_engine import QuantumConfig, connect_ibm, measurement_statistics, sample_ibm
 
 HAS_RUNTIME = importlib.util.find_spec("qiskit_ibm_runtime") is not None
 HAS_AER = importlib.util.find_spec("qiskit_aer") is not None
@@ -44,6 +44,8 @@ class IBMAdapterTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertTrue(output.with_stem("comparison_simulator").exists())
             self.assertTrue(output.with_stem("comparison_ibm").exists())
+            ibm_report = json.loads(output.with_stem("comparison_ibm").with_suffix(".json").read_text())
+            self.assertIn("qiskit-ibm-runtime", ibm_report["versions"])
             report = json.loads(output.with_suffix(".comparison.json").read_text())
             self.assertTrue(0 <= report["empirical_total_variation_distance"] <= 1)
 
@@ -51,6 +53,23 @@ class IBMAdapterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             self.assertEqual(main(["--output", str(Path(directory) / "local.mid"), "--seed", "123"]), 0)
             self.service.assert_not_called()
+
+    def test_project_account_file_is_used_without_reading_its_contents(self):
+        with tempfile.TemporaryDirectory() as directory:
+            credentials = Path(directory) / "qiskit-ibm.json"
+            credentials.write_text("{}")
+            with patch("quantum_engine.LOCAL_IBM_CREDENTIALS", credentials):
+                connect_ibm("quantum-music-open")
+            self.service.assert_called_once_with(
+                filename=str(credentials), name="quantum-music-open")
+
+    def test_missing_project_credentials_preserve_standard_account_lookup(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("quantum_engine.LOCAL_IBM_CREDENTIALS", Path(directory) / "missing.json"):
+                connect_ibm()
+                connect_ibm("existing-account")
+            self.assertEqual(self.service.call_args_list[0].kwargs, {})
+            self.assertEqual(self.service.call_args_list[1].kwargs, {"name": "existing-account"})
 
 
 if __name__ == "__main__":

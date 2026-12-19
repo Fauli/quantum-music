@@ -14,6 +14,13 @@ def package_project() -> Path:
         files.extend(path for path in (root / folder).rglob("*") if path.is_file()
                      and not any(part.startswith(".") or part == "__pycache__" for part in path.relative_to(root).parts)
                      and path.suffix in (".py", ".mid", ".wav", ".json", ".txt", ".csv", ".md", ".mmd", ".png"))
+    # Only the static app, its README and tests; never a nested deployment checkout.
+    files.extend(path for path in (root / "visualizer" / "dist").rglob("*") if path.is_file()
+                 and path.suffix in (".html", ".css", ".mjs", ".svg", ".mid", ".json"))
+    files.extend(path for path in (root / "visualizer").iterdir()
+                 if path.is_file() and path.name in ("README.md", "tests.mjs"))
+    # Self-contained playback, evidence and STL export, including ordered shots.
+    files.append(root / "sculptures" / "ghost-reef.html")
     temporary = destination.with_suffix(".zip.tmp")
     with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as bundle:
         for path in sorted(files):

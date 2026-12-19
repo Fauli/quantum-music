@@ -2117,7 +2117,9 @@
   "statistics": {
     "shots": 1024,
     "register_agreement": 0.1865234375,
-    "pitch_bit_agreement": 0.51953125,
+    "mean_bit_agreement": 0.8092041015625,
+    "pitch_bit_agreement": 0.802734375,
+    "pitch_value_agreement": 0.51953125,
     "rhythm_bit_agreement": 0.798828125
   },
   "ideal_circuit_diagnostics": {

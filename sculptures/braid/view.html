@@ -1,0 +1,138 @@
+<main class="shell" id="braid-view" hidden>
+  <div class="headline">
+    <div><h1>Singing <em>Braid</em></h1><p>Flip one crossing. The same four notes lead to a different ending.</p></div>
+    <div class="br-choices">
+      <div class="br-scores">
+        <button id="br-prev" aria-label="Previous braid">‹</button>
+        <select id="br-code" aria-label="Choose a braid"></select>
+        <button id="br-next" aria-label="Next braid">›</button>
+      </div>
+      <div class="tabs" aria-label="Braid mode">
+        <button id="br-ibm" aria-pressed="true">IBM replay</button>
+        <button id="br-ideal" aria-pressed="false">Ideal</button>
+        <button id="br-print" aria-pressed="false">3D print</button>
+      </div>
+    </div>
+  </div>
+  <section id="br-stage" aria-label="Braid player">
+    <div id="br-sky">
+      <canvas id="br-canvas" aria-label="Three woven glass strands. Drag to rotate, drag a crossing to flip it or select a gold bead to inspect a reading."></canvas>
+      <div class="caption">
+        <span class="micro" id="br-chip"></span>
+        <span id="br-now"></span><span id="br-counter"></span>
+      </div>
+      <div class="camera">
+        <button id="br-spin" title="Turn slowly" aria-label="Slow rotation" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 8C-2 12 4 17 12 17S26 12 19 8M8 13l4 4-4 4M12 3v9"/></svg></button>
+        <button id="br-less" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="br-more" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="br-reset" title="Reset camera" aria-label="Reset braid camera"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button>
+      </div>
+      <div id="br-crossings" aria-label="Flip a crossing"></div>
+      <div id="br-fallback" hidden>3D needs WebGL. The recordings, crossing controls and STL downloads still work.</div>
+    </div>
+    <div id="br-audio">
+      <button class="start" id="br-play" aria-label="Play braid"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <button class="minimal" id="br-restart" aria-label="Replay from start" title="Replay from start"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+      <div class="br-line">
+        <canvas id="br-wave" aria-hidden="true"></canvas>
+        <input type="range" id="br-time" aria-label="Braid playback position" min="0" max="12.2" step=".01" value="0">
+      </div>
+      <span id="br-stamp">0:00 / 0:12</span>
+      <label class="volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8q4 4 0 8m3-11q6 7 0 14"/></svg><input type="range" id="br-level" min="0" max="1" step=".01" value=".7" aria-label="Braid volume"></label>
+      <button id="br-pair" aria-pressed="false">Play both</button>
+    </div>
+    <div id="br-print-bar" hidden>
+      <div><strong>Standing braid</strong><p id="br-size" role="status"></p></div>
+      <label>Height <select id="br-height"><option>120 mm</option><option>150 mm</option><option selected>180 mm</option><option>210 mm</option></select></label>
+      <button class="primary" id="br-download" disabled>Download STL</button>
+    </div>
+  </section>
+  <div class="br-below">
+    <div><p id="br-summary" aria-live="polite"></p><p id="br-cue"></p></div>
+    <button class="text" id="br-share">Copy link</button>
+  </div>
+  <p id="br-error" role="alert" hidden></p>
+  <div id="br-print-info" hidden>
+    <p>The first crossing sits nearest the base. Gold beads become raised bumps, and close neighbours can merge. The preview shows the actual STL surface.</p>
+    <p>Import in millimetres with the round base on the bed. Use supports under the spreading strands and check the gaps in your slicer. A larger model makes support removal easier.</p>
+  </div>
+  <section class="story" id="br-guide">
+    <div class="opening">
+      <span class="micro">Start here</span>
+      <h2>Where did the bells go?</h2>
+      <p>Press <button class="text" id="br-demo">Play both ↑</button>. Two braids play back to back. Each starts with one pluck per crossing, from left to right. B repeats the four notes from A with just the third crossing flipped. The low strings and high bells trade places as the main voice. The little interruptions come from the gold beads.</p>
+      <p>Drag across an intersection to flip it, or use the four buttons. Follow a strand from left to right. Each one ends in the same place both times. So what remembers the difference?</p>
+    </div>
+    <div class="lesson">
+      <article>
+        <h3>Three strands, one qubit</h3>
+        <p>The braid is a set of instructions. Read them in order. At each crossing, the higher of the two strands passes over its neighbour or slips underneath. Each choice tells a single qubit which way to turn.</p>
+        <p>A qubit is a tiny physical system that gives one of two answers when a chip reads it, <strong>0</strong> or <strong>1</strong>.</p>
+        <p>Picture a little arrow. Straight up means a certain 0. Straight down means a certain 1. Anywhere along the equator gives a coin toss. A qubit can point in different directions along that equator and still give the same 50/50 odds.</p>
+        <p>Try the four steps. Flip the third crossing and watch the arrow at step three. It points the other way. The odds change only after the last turn.</p>
+      </article>
+      <div class="br-lab">
+        <div class="br-lab-top"><span class="micro">Ideal qubit</span><span id="br-step-name"></span></div>
+        <svg id="br-sphere" viewBox="0 0 320 204" role="img" aria-label="Direction of the ideal qubit">
+          <g fill="none" stroke="#47717a"><circle cx="160" cy="102" r="78"/><ellipse cx="160" cy="102" rx="78" ry="25"/><ellipse cx="160" cy="102" rx="34" ry="78"/><path d="M160 24V180M82 102H238" stroke-dasharray="2 4"/></g>
+          <g text-anchor="middle" font-size="13" fill="#c4dad9"><text x="160" y="15">0</text><text x="160" y="200">1</text><text x="40" y="106">50/50</text></g>
+          <path id="br-arrow" fill="none" stroke="#ffbf74" stroke-width="3.5" stroke-linecap="round"/>
+          <circle r="4" cx="160" cy="102" fill="#ffe4b9"/>
+        </svg>
+        <div id="br-steps" class="tabs" aria-label="Ideal circuit stopped after each crossing"></div>
+        <p id="br-hint" aria-live="polite"></p>
+        <button id="br-flip-three">Flip crossing 3</button>
+      </div>
+    </div>
+    <div class="lesson">
+      <article>
+        <h3>Mute a sound to hear more</h3>
+        <p>Try the ending with both paths. Then mute one. A missing instrument comes back.</p>
+        <p>Here the two paths play at the same time. They represent the two possibilities just before the last turn. Each contributes to both possible answers, so each carries a copy of the strings and the bells. Two matching sound waves reinforce each other. Turn one upside down and its peaks fill the other’s dips. Together they make silence. That’s <strong>interference</strong>.</p>
+        <p>The qubit has a similar trick. The relative timing of its two possibilities is called <strong>phase</strong>. The final turn mixes them, so one answer cancels and the other survives. The speakers recreate that cancellation with sound. Muting changes only the audio example.</p>
+      </article>
+      <div class="br-lab">
+        <div class="br-lab-top"><span class="micro">Hear the ending</span><span id="br-mix-code"></span></div>
+        <div id="br-waves"></div>
+        <div class="br-listen"><button class="primary" id="br-together">Both paths</button><button id="br-solo">Mute one path</button></div>
+      </div>
+    </div>
+    <div class="lesson">
+      <article>
+        <h3>Every gold bead has a number</h3>
+        <p>IBM’s Kingston chip repeated each braid 2,048 times. Each repeat, or <strong>shot</strong>, started fresh. The chip read the qubit once, at the very end. The arrows above show a calculation. No one peeked halfway through.</p>
+        <p>A gold bead marks a shot that disagreed with the perfect prediction. In IBM replay, each bead adds a note from the instrument that would otherwise stay silent. Its position tells you when it happened in the saved list. The chip can make small errors during a turn or while reading the answer. One bit can’t say which went wrong.</p>
+        <p id="br-stat"></p>
+      </article>
+      <div class="br-lab">
+        <div class="br-lab-top"><span class="micro">IBM recording</span><span id="br-shot-code"></span></div>
+        <div id="br-counts"></div>
+        <canvas id="br-tape" width="768" height="96" aria-label="Saved readings in order, with unexpected answers in gold"></canvas>
+        <label for="br-shot" id="br-label"></label>
+        <input type="range" id="br-shot" min="1" max="2048" step="1">
+        <p id="br-detail" aria-live="polite"></p>
+        <div class="br-listen"><button id="br-skip">Next bead</button><button id="br-hear">Hear this shot ↑</button></div>
+      </div>
+    </div>
+    <details>
+      <summary>How do four crossings become a circuit?</summary>
+      <p>The idea comes from <a href="https://www-thphys.physics.ox.ac.uk/people/SteveSimon/topological2020/TopoBookAug30.pdf#page=133" target="_blank" rel="noopener">Ising anyons</a>. In this model, exchanging neighbouring particles changes a shared quantum state. These experiments used the equivalent rotations on one superconducting qubit. The three strands are a drawing of the exchanges. IBM didn’t physically braid particles.</p>
+      <p>Read the four digits from left to right. A 0 sends the upper strand of the pair over its neighbour. A 1 takes it underneath. These digits describe the design. The single bit at the end is the chip’s answer.</p>
+      <p>Start at |0⟩. The bottom pair swaps at crossings 1 and 4, giving a quarter turn around the X axis. The top pair swaps at 2 and 3, giving a quarter turn around Z. Over means +90°, under means −90°. A Z turn can be a <a href="https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.circuit.library.RZGate" target="_blank" rel="noopener">change of reference frame</a>. Four instructions needn’t mean four physical pulses.</p>
+      <p id="br-gates"></p>
+      <p>For this specific pattern, an even number of unders gives 0 and an odd number gives 1 in the ideal case. You can predict that with a pencil. The experiment tests how closely the hardware follows those predictions.</p>
+    </details>
+    <details>
+      <summary>Which parts did the artist choose?</summary>
+      <p>The colours, curves, instruments and first four plucks are artistic choices. A 0 goes to the strings and a 1 goes to the bells. The ideal calculation controls which chord rings out. Then the replay reads 256 saved answers per second. Every 128 answers produce a note in the voice of the majority. Every unexpected answer adds a note from the other voice at that shot’s time.</p>
+      <p>The gold beads follow the same list, left to right on the frontmost strand. Two very close shots may look like a single bead. The playback speed is for listening. It says nothing about how fast the chip ran.</p>
+      <p>Switch to Ideal for the same music and shape with perfect answers. Play both compares the current braid with its third crossing reversed. Any change of braid selects an existing score. Replaying, sharing and printing use no quantum time.</p>
+    </details>
+    <details>
+      <summary>See the IBM job and download the readings</summary>
+      <p id="br-provenance"></p>
+      <p>The file includes the 16 ordered bit strings, one per design, and a SHA-256 checksum for each string. The first character is shot 1. There’s no filtering or reordering.</p>
+      <button id="br-json">Save all 16 recordings</button>
+    </details>
+  </section>
+</main>

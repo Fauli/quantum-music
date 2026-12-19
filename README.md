@@ -1,125 +1,362 @@
 # Quantum Interference Music
 
-A working Python/Qiskit sequencer with **techno and ambient modes**. The default
-is techno: an **8-step pattern, 8 simulated qubits, two MIDI voices, C minor,
-128 BPM**, with a little musical embellishment (`--spice 0.35`).
-Generate a MIDI file for your DAW and an optional audio preview without connecting
-a synthesizer. No IBM account is needed for simulation.
+[Start with the General Intro](https://i-am-the-snail.ch/quantum/?view=intro).
+It follows a single IBM result all the way to a bell in Ghost Reef. Then try
+a one-qubit circuit, make two waves cancel and see what changes if the chip
+takes a reading halfway through.
 
-## ELI: I'm no quantum scientist 🎹
+The studio turns quantum measurements into sound and sculpture. The Python
+sequencer writes MIDI and an optional audio preview. A local simulator is
+enough to try every musical setting. The browser also plays saved recordings
+from real IBM chips without using more quantum time.
 
-**We use a quantum circuit to shape the chances of musical decisions, measure
-one set of decisions at a time, then turn those decisions into notes.**
-The circuit does not know what C minor or techno means. Our musical rules give
-its results that meaning.
+[Play a piece](#quantum-wave-studio) · [From bits to notes](#how-a-measurement-becomes-a-note) · [Run the sequencer](#run) · [Controls](#controls) · [Circuit maths](#exactly-how-the-midi-notes-are-made) · [IBM hardware](#optional-ibm-hardware-and-comparison)
 
-![Four stages: shape possibilities with a quantum circuit, measure a string of bits, turn the bits into notes using musical rules, and play the MIDI through an instrument.](docs/diagrams/process.png)
+## Quantum Wave Studio
 
-By default, your computer **simulates** the quantum circuit using Qiskit.
-Choosing IBM hardware runs the circuit on physical qubits instead. The same
-musical rules turn either source's results into MIDI.
+Visit [Quantum Wave Studio](https://i-am-the-snail.ch/quantum/) or open
+[Ghost Reef](sculptures/ghost-reef.html) or [MIDI Lab](visualizer/dist/index.html) offline.
+Both files contain all eight views. Switching views pauses playback and keeps your place.
 
-### 1. What is the quantum part actually doing?
+**[Singing Braid](https://i-am-the-snail.ch/quantum/?view=braid)** turns
+16 recordings from IBM Kingston into 3D glass braids. Press **Play both**
+to hear two performances in sequence. The second flips crossing 3. Then
+try **Mute one path** below the player to hear how a sound can cancel out.
+Choose **3D print** for a standing sculpture with a flat base. The
+[guide](sculptures/README.md#singing-braid) explains how the beads,
+notes and STL files relate to individual readings.
 
-A normal **bit** is a 0 or a 1. A **qubit** also gives us a 0 or a 1 when we
-measure it, but before that its state can contain a combination of possibilities
-called **superposition**. Those possibilities have *amplitudes*: mathematical
-weights with both size and phase. Phase describes how they line up when combined.
+**[Ghost Ink](https://i-am-the-snail.ch/quantum/?view=ink)** hides a drawing
+in a swarm of lights. [Open a surprise](https://i-am-the-snail.ch/quantum/?view=ink#drawing-p2)
+and press **Reveal**. Turn on sound, then try **Invert** to hear the space
+around the drawing. Make a drawing of your own and copy the hidden link.
 
-A **gate** is an operation that changes this state. A **circuit** is a sequence
-of gates. In our circuit, gates prepare the possibilities, connect pairs of
-qubits, change their phases, and recombine their amplitudes. We measure only
-after all of that. Keeping the state **coherent** means preserving the phase
-relationships that allow this interference.
+**Experiments** takes the studio beyond quantum walks. In
+[Eraser](https://i-am-the-snail.ch/quantum/?view=eraser&t=16), switch between
+Group A and Group B to see a hidden pattern. Light a forest in
+[Wildfire](https://i-am-the-snail.ch/quantum/?view=wildfire), then try to undo
+the fire in [Rewind](https://i-am-the-snail.ch/quantum/?view=rewind).
+All three play from two saved IBM jobs. Turn on Sound or choose
+**Explain this moment** to see where the numbers came from.
+A third job powers [RSA in miniature](https://i-am-the-snail.ch/quantum/?view=rsa).
+Listen to the difference between 15 and 21, inspect a shot and try the
+[qubit calculator](https://i-am-the-snail.ch/quantum/?view=rsa#rp-size).
+It counts perfect qubits for one published design. The two IBM examples
+use shortcuts that depend on knowing the numbers in advance.
+See the [experiment guide](sculptures/README.md#experiments) for the data and circuits.
 
-Think of overlapping ripples: they can reinforce or cancel. That is an analogy
-for **interference** between amplitudes, which changes the chances of the final
-results. These are mathematical amplitudes, not sound waves coming out of your
-speakers. IBM's [introduction to superposition and phase](https://quantum.cloud.ibm.com/learning/en/modules/quantum-mechanics/superposition-with-qiskit)
-explains this distinction in more depth.
+**[Shader Lab](https://i-am-the-snail.ch/quantum/?view=shaders)** turns the
+same saved IBM walks into a twisting light tunnel, a cluster of liquid
+metal drops and a range of misty mountains. Try [the split view at one second](https://i-am-the-snail.ch/quantum/?view=shaders&scene=bloom&frame=1&split=50).
+Drag the divider to see what the measurements add. Turn on Sound for the
+duet, or trace a second back to the pairs that shaped it. See the
+[shader guide](sculptures/README.md#shader-lab) for controls and data mapping.
 
-Here is a real, deliberately simple case from **our circuit**. Turn entanglement
-off and set superposition to 1. Changing only interference gives these chances
-for **each measured bit**:
+**[Entangled Twins](https://i-am-the-snail.ch/quantum/?view=twins)** turns a
+10-qubit IBM recording into two singing sculptures. Press Play, then try
+Shuffled. Each creature keeps its shape while the gold threads between
+them change. Scroll down to trace one thread to the original bits, try
+the coin game or see how the IBM results compare with a simulation.
+The [experiment guide](sculptures/README.md#entangled-twins) covers replay,
+the separate entanglement check and 3D printing.
 
-![With superposition 1 and entanglement 0, interference 0 makes the measured bit always 0; interference 0.5 gives 0 and 1 equal chances; interference 1 makes the bit always 1. These are ideal probabilities.](docs/diagrams/interference.png)
+**Ghost Reef** is a
+32-second musical sculpture. Replay any of five saved IBM runs, select a gold
+bud to decode the exact shot behind it, or export the finished reef for 3D
+printing. The [guide](sculptures/README.md#ghost-reef) explains where the notes
+and branches come from. The file works offline and uses no new IBM time.
 
-The middle setting means 50/50 **over many runs**, not an alternating sequence
-of 0, 1, 0, 1. These are ideal simulator probabilities; physical hardware can
-introduce errors. With entanglement switched on, interference can also change
-how the two voices' decisions relate to each other.
+Click **Play both walks** and follow the gold dots to turn 2. The two routes
+meet on one square. Scroll down and switch between **Cancel** and **Line up**
+to see why the odds change. **Reef setting** restores the timing used in
+the IBM runs. Only the finish was measured.
 
-### 2. What does entanglement do for the music?
+The [sculpture editor](sculptures/README.md) turns simulated quantum
+walks into interactive 3D reliefs. Explore six starting shapes, compare quantum
+and classical walks, change the surface and finish, and export STL, PNG or the
+raw experiment data. It now includes six studies, two-origin interference,
+hollow vessels, growth playback, and a beginner walkthrough with live diagrams.
+It runs locally and consumes no IBM allowance.
 
-We pair each bass qubit with an upper-voice qubit. An **entangled** pair has a
-shared quantum state that cannot be described as two separate qubit states.
-Our gates let us shape their joint measurement results.
+The [recorded IBM sculpture comparison](sculptures/README.md#the-real-ibm-experiment)
+contains five smaller Duet runs on `ibm_kingston` with 8,192 shots each, five
+physical qubits and **22 seconds of QPU time total**. Switch between jobs to
+grow **alien coral with branching spines**, adjust reach/curl/material, and
+regrow compositions. The comparison toggle pairs each coral with its exact
+simulation using matched artistic settings. PNG, STL, and reproducible art
+recipe exports are included. Open
+`sculptures/comparison.html` directly, or visit
+<http://127.0.0.1:8771/comparison.html> after starting the viewer.
+Replaying saved results or exporting their STLs uses no additional allowance.
 
-For one corresponding pair of bits, these presets give:
+```sh
+python3 sculptures/serve.py
+```
 
-| Preset | Possible measured pairs, written bass / upper voice | Musical idea |
+Open <http://127.0.0.1:8771/>. Ready-made STL and JSON examples are in
+[`sculptures/examples/`](sculptures/examples/).
+
+## See, hear and understand the result
+
+Open [MIDI Lab](visualizer/dist/index.html) directly or use the switch in Ghost Reef.
+The [earlier owner-only site](https://quantum-music-lab-franz.ecks0fa.chatgpt.site)
+has its own deployment.
+
+The website in [`visualizer/`](visualizer/README.md) reads the actual MIDI file,
+draws its notes, plays a simple synth, and explains the process. Select **Techno**
+or **Ambient**, press **Play**, then **click a note**. Its inspector shows the
+measured bits, the musical rule, and the final pitch, duration and velocity.
+Select **How it works** for the story of the second Techno bass note. Read
+the last three bass digits of shot 2 as 4 + 2 + 0. Choice 6 in the pitch table
+gives the seventh note of C minor, B♭. Use **Hear it** to play that note alone.
+
+Run the website from this project folder:
+
+```sh
+python3 -m http.server 8765 --bind 127.0.0.1 --directory visualizer/dist
+```
+
+Open <http://127.0.0.1:8765>. Both examples use the same 16-qubit IBM
+recording. Each lasts **16 bars at 120 BPM**. Techno is in C minor and Ambient is in
+D dorian. No new QPU job is submitted by the website or by remapping saved data.
+Upload any supported `.mid` to see its notes, and its matching new `.json`
+report for a measurement trace. Files remain in the browser. A SHA-256 file
+match and note-by-note check prevent attaching a report to the wrong MIDI.
+A MIDI file alone carries no proof of a quantum source.
+
+### Why the new versions sound different
+
+**Techno** now remembers a two-bar motif. Measured pitch changes in answering
+bars vary that motif instead of replacing every note. A bass root anchors each
+bar; chord-tone arpeggios, syncopation and restrained end-of-bar fills provide
+movement. Sections are **Pulse → Groove → Break → Lift**.
+
+**Ambient** uses two-bar chord anchors, optional one-bar answers, suspended
+chords, sevenths/ninths and small movements between chord voicings. Chord tones
+enter gently one after another. Sections are **Establish → Develop → Space →
+Return**. Eight or more bars enable the four-section form; shorter phrases use
+one section. The extra character is composition, not a new quantum effect.
+
+The structured progression holds techno harmony for two bars through scale
+degrees **1, 1, 6, 7**. Ambient holds each harmonic area for four bars through
+**1, 4, 6, 3**. `--progression static` keeps one tonal center.
+
+```sh
+# New simulation: 16 bars, more motif variation, 120 BPM.
+python main.py --mode techno --qubits 16 --bpm 120 --steps 32 --repeats 8 \
+  --evolve --density 0.65 --variation 0.3 --spice 0.55 --swing 0.12 \
+  --seed 123 --preview --output output/structured-techno.mid
+
+# Re-compose recorded results locally, retaining the original IBM job identity.
+python main.py --measurements output/ibm-16q-2026-12-11/techno-16q-120.json \
+  --mode ambient --root D --scale dorian --bpm 120 --steps 8 --repeats 4 \
+  --evolve --density 0.45 --spice 0.8 --preview --output output/structured-ambient.mid
+```
+
+`--density` changes optional onsets while preserving rhythmic/harmonic anchors.
+`--variation` changes the share of measured pitch substitutions in techno's
+answering bars; it does not affect ambient. `--spice` controls fills and chord
+extensions. These are deterministic rules, with no additional random generator.
+`--evolve` supplies fresh rhythm/expression measurements at each step; a motif
+can still recall an earlier pitch measurement. Both source indices appear in
+the note trace. `--measurements` uses only the saved samples, rejects circuit
+overrides or IBM submission modes, and needs enough saved shots for the length.
+
+The original mapping remains available as `--arrangement classic`. Python callers
+using `SequenceConfig` retain the classic default for compatibility; the CLI
+defaults to structured. The worked bit-to-note tables below describe **classic
+mode**, so they remain reproducible. `generate_examples.py` keeps the classic
+reference examples; the visualizer includes the new structured examples.
+
+## How a measurement becomes a note
+
+Click the second bass note in the studio's Techno track. The inspector shows
+`110`. The three places are worth 4, 2 and 1. The first two are on, so the
+number is 6. Entry 6 in the pitch table for this bar gives B♭2. The first
+bass note follows a different rule. It starts on C even if its digits
+suggest a different pitch.
+
+That division of labour runs through the project. A quantum circuit sets
+the odds of each possible string of digits. A measurement supplies a string.
+Python decides which digits to use, how to read them and when to leave a
+note alone. A synthesizer plays the resulting MIDI.
+
+![A circuit sets the odds. One shot produces digits. The music rules choose MIDI events. A synthesizer plays them.](docs/diagrams/process.png)
+
+The command line defaults to a local Qiskit simulation. The same musical
+rules apply to shots from the simulator and shots from a real chip.
+
+### 1. What changes the odds?
+
+A **qubit** can give a 0 or a 1. A quantum program changes its state before
+reading it. For a single qubit in a pure state, picture two arrows, one
+for each answer. The arrows are called **amplitudes**. Squaring an arrow’s
+length gives the chance of that answer.
+
+Turn one arrow around. Its length stays the same, so the chances stay the
+same if the circuit ends here. The next instruction can change that.
+It combines the two arrows. Two arrows of equal length pointing the same
+way add together. Point them in opposite directions and they cancel.
+This is **interference**. Try it in the [interactive example](https://i-am-the-snail.ch/quantum/?view=intro#qi-lab).
+
+In the music circuit, set `--entanglement 0` and `--superposition 1`.
+Turning `--interference` from 0 to 1 changes each bit from a certain 0 to a
+certain 1. At 0.5 either answer is equally likely. A row of 1,024 shots can
+still have more ones than zeros.
+
+![Ideal single-qubit probabilities as the phase changes.](docs/diagrams/interference.png)
+
+The eight-qubit version pairs four bass qubits with four lead or pad qubits.
+The circuit can **entangle** each pair, making its joint state impossible
+to reproduce by preparing the two sides separately, even with a shared
+random plan. The table shows ideal outcomes for one pair. The matching
+digits alone don’t prove entanglement. [Entangled Twins](https://i-am-the-snail.ch/quantum/?view=twins)
+includes a separate test of its own starting coins.
+
+| Preset | What one paired Bass / Lead switch can land on | What it sounds like |
 | --- | --- | --- |
-| `locked` | `0 / 0` or `1 / 1`, equally likely | The paired decisions agree. |
-| `opposed` | `0 / 1` or `1 / 0`, equally likely | The paired decisions oppose each other. |
-| `independent` | All four combinations, equally likely | Neither decision predicts its partner. |
+| `locked` | `0 / 0` or `1 / 1` (50/50) | Bass and Lead agree—they trigger and move together. |
+| `opposed` | `0 / 1` or `1 / 0` (50/50) | Call-and-response—when one plays, the other rests. |
+| `independent` | `0 / 0`, `0 / 1`, `1 / 0`, `1 / 1` (25% each) | Totally unlinked—Bass tells you nothing about Lead. |
+| `balanced` *(default)* | Mostly agreeing, with occasional surprises | Tight groove that still breathes. |
 
-This relationship happens **within one step**, rather than between successive
-steps. Matching bits need not mean identical pitches:
-bass and lead have different musical mappings. These outcomes illustrate the
-presets; matching bits alone would not prove entanglement.
+This link happens **between Bass and Lead on the same step**, not between step
+1 and step 2. Matching bits do not force identical notes—as you will see next,
+Bass and Lead read the bits through different note tables.
 
-### 3. How do eight zeros and ones turn into actual notes?
+---
 
-One **shot** means preparing the circuit and measuring it once. With 8 qubits,
-that gives eight bits: four for bass and four for the upper voice. In each group,
-three bits choose a pitch option and one helps decide whether a note starts.
-Qiskit prints the upper voice on the left and bass on the right.
+### 2. How one measurement (`10111001`) turns into real notes
 
-Three bits can label eight options using **binary** counting:
-`000 = 0`, `001 = 1`, `010 = 2`, `011 = 3`, through to `111 = 7`.
-That number selects an entry in a list of musical choices.
+The next example uses the eight-qubit **classic** arrangement. One shot
+returns eight digits. Take **`10111001`** as an example.
 
-Follow this example result, **`10111001`**, through the musical rules:
+The **left four digits** belong to the lead or pad. The **right four**
+belong to the bass. Within each 4-bit chunk, the leftmost bit is an **on/off rhythm
+switch** (`1` = play, `0` = rest), and the remaining 3 bits pick **which note**
+out of 8 choices:
+
+```text
+One quantum shot:      1  011    |    1  001
+                       │  └┬┘         │  └┬┘
+                       │   │          │   └── Bass pitch choice: 001 → C2
+                       │   │          └────── Bass play switch:  1   → PLAY!
+                       │   └───────────────── Lead pitch choice: 011 → F4
+                       └───────────────────── Lead play switch:  1   → PLAY!
+```
+
+**Where do `F4` and `C2` come from?**
+Three binary bits can count from 0 to 7 (`000` to `111`). The Python sequencer
+simply looks that 3-bit code up in the scale table. Here is the **exact table
+for default C minor** (techno mode, no progression):
+
+| 3-bit pitch code | Number | Lead note (Channel 2) | Bass note (Channel 1) | Why Bass looks different |
+| --- | --- | --- | --- | --- |
+| `000` | 0 | **C4** (MIDI 60) | **C2** (MIDI 36) | Root (C) |
+| `001` | 1 | **D4** (MIDI 62) | **C2** (MIDI 36) | Root again (keeps bass grounded!) |
+| `010` | 2 | **E♭4** (MIDI 63) | **G2** (MIDI 43) | Fifth (G) |
+| `011` | 3 | **F4** (MIDI 65) | **E♭2** (MIDI 39) | Minor third (E♭) |
+| `100` | 4 | **G4** (MIDI 67) | **C2** (MIDI 36) | Root again |
+| `101` | 5 | **A♭4** (MIDI 68) | **B♭2** (MIDI 46) | Flat seventh (B♭) |
+| `110` | 6 | **B♭4** (MIDI 70) | **G2** (MIDI 43) | Fifth again |
+| `111` | 7 | **C5** (MIDI 72) | **C3** (MIDI 48) | Octave up (C) |
+
+Notice how Lead walks straight up the C minor scale (`C D E♭ F G A♭ B♭ C`),
+while Bass repeats the root (`C`) and fifth (`G`) more often so the bassline
+grooves instead of wandering randomly!
+
+Now trace **`10111001`** on step 2 (techno, C minor, 120 BPM, `spice 0`):
 
 ![Measurement 10111001 splits into lead 1011 and bass 1001. Each leftmost bit is 1, so both trigger. The lead pitch bits 011 select option 3, which maps to F4, MIDI 65. The bass pitch bits 001 select option 1, which the bass mapping turns into C2, MIDI 36.](docs/diagrams/bits-to-notes.png)
 
-For this example we use **techno, C minor, 120 BPM, no swing, and spice 0**,
-on the second step. Both notes start **0.125 seconds** into the pattern and
-last **0.1 seconds**. In the diagram, pitch options are numbered from zero.
-The bass mapping favors the root and fifth of the scale (C and G in C minor);
-the lead uses the scale directly. That is why their option numbers map differently.
+* **Lead** gets `1 | 011` → `1` means play, `011` looks up **F4** (MIDI 65).
+* **Bass** gets `1 | 001` → `1` means play, `001` looks up **C2** (MIDI 36).
+* At 120 BPM, each 16th-note step is **0.125 s** apart, and a normal note lasts
+  80% of a step (**0.1 s**). So both notes start at **0.125 s** and end at
+  **0.225 s**.
 
-A shot supplies decisions for a step; it does not always produce exactly one
-note. A step can contain rests, bass plus lead, or an ambient chord. We repeat
-this process to build a pattern. Normally repetitions reuse its measured
-decisions; `--evolve` uses fresh measured outcomes on each repetition. Each
-fresh shot starts from a newly prepared state.
+---
 
-The **MIDI file** says “play this note, on this channel, at this time, for this
-long, this strongly.” Your synthesizer or **DAW** (music production software)
-supplies the sound. The optional WAV preview supplies a simple sound so you
-can listen immediately. Think of a MIDI **channel** as an instrument lane:
-channel 1 carries bass, channel 2 carries lead or pad.
+### 3. From one step to an actual song
 
-### 4. Which knob should I try first?
+Each step uses one shot. Try these four in order.
+
+`00000000`, `10111001`, `01001010`, `11000011`.
+
+With C minor, 120 BPM and `--spice 0`, the classic Techno sequence plays as follows.
+
+| Step | Time | Shot (`lead \| bass`) | Bass (Ch 1) | Lead (Ch 2) | What happened |
+| --- | --- | --- | --- | --- | --- |
+| **1** | 0.000 s | `0000 \| 0000` | **C2** | **C4** | Even though both play switches are `0`, **every 4th step is a fixed downbeat anchor** so the groove never disappears. |
+| **2** | 0.125 s | `1011 \| 1001` | **C2** | **F4** | Both play switches are `1` → both voices hit together. |
+| **3** | 0.250 s | `0100 \| 1010` | **G2** | *(rest)* | Bass switch is `1` (`010` → G2); Lead switch is `0` → silence. |
+| **4** | 0.375 s | `1100 \| 0011` | *(rest)* | **G4** | Bass switch is `0` → silence; Lead switch is `1` (`100` → G4). |
+
+Now feed the **exact same 4 shots** into **Ambient mode** (`--mode ambient`,
+C minor, 120 BPM, `spice 0`). Same quantum bits, completely different music
+rules:
+
+* Each step is a slow **half-note** (1.0 s at 120 BPM) instead of a fast 16th.
+* A `0` play switch means **"keep holding the previous note/chord"** instead of
+  silence.
+* Lead becomes a **3-note Pad chord** that automatically picks inversions so
+  your virtual fingers move as little as possible between chords:
+
+| Step | Time | Shot (`pad \| bass`) | Bass (Ch 1) | Pad chord (Ch 2) | What happened |
+| --- | --- | --- | --- | --- | --- |
+| **1** | 0.0 s | `0000 \| 0000` | **C3** | **C4–E♭4–G4** (Cm) | Anchor onset starts both voices. |
+| **2** | 1.0 s | `1011 \| 1001` | **D3** | **C4–F4–A♭4** (Fm) | Both switches are `1` → smooth move to F minor (`C4` stays put!). |
+| **3** | 2.0 s | `0100 \| 1010` | **E♭3** | *(holds Fm)* | Pad switch is `0` → Pad sustains Fm; Bass moves to E♭3. |
+| **4** | 3.0 s | `1100 \| 0011` | *(holds E♭3)* | **B♭3–D4–G4** (Gm) | Bass switch is `0` → Bass holds E♭3; Pad glides to G minor. |
+
+**How a short pattern turns into a full track:**
+* **Looping vs. Evolving:** With `--steps 8 --repeats 4`, the sequencer
+  loops the same eight steps four times. Add `--evolve` to
+  use fresh quantum shots on every repeat instead.
+* **Adding musical movement:** `--progression cycle` shifts the harmony through
+  a 4-bar chord cycle (`C → A♭ → E♭ → B♭` in C minor), and `--spice` adds
+  passing notes/pickups (techno) or 7th/9th chord extensions (ambient).
+* **Adding more qubits (`--qubits 10` to `16`):** Each voice keeps three pitch bits
+  and one rhythm bit. Extra qubit pairs simply add **more switches per
+  step**—short vs. long notes (10 qubits), volume accents (12), octave jumps
+  (14), and double-hit ratchets or open pad chords (16). See the
+  [qubit table below](#what-changes-with-more-qubits).
+* **MIDI vs. Audio:** The `.mid` file only stores sheet-music instructions
+  ("play F4 on channel 2 at 0.125 s for 0.1 s"). Your DAW or synth provides the
+  actual instrument sound; `--preview` renders a quick built-in `.wav` synth so
+  you can hear the result immediately.
+
+---
+
+### 4. Tiny plain-English glossary
+
+| Term | Plain-English meaning here |
+| --- | --- |
+| **Qubit** | A quantum system the chip can control and read as a bit. |
+| **Superposition** | A state with nonzero amplitudes for multiple possible answers in the chosen basis. |
+| **Interference** | Wave-like reinforcing or canceling of possibilities to tune the odds of `0` vs. `1`. |
+| **Entanglement** | A joint state that separate preparations cannot reproduce, even with shared randomness. |
+| **Shot** | One complete run of the circuit from start to measurement → produces one step's bitstring. |
+| **Bitstring** | The row of `0`s and `1`s returned by one shot (e.g. `10111001`). |
+| **MIDI channel** | An instrument lane inside the `.mid` file: channel 1 = Bass, channel 2 = Lead/Pad. |
+
+---
+
+### 5. Which knob should I try first?
 
 | You want to… | Change this | What it changes |
 | --- | --- | --- |
-| Make it faster or slower | `--bpm 120` | Playback speed. The quantum chances stay the same. |
-| Switch from groove to drifting chords | `--mode ambient` | How measured decisions become rhythms and harmonies. |
-| Add passing notes or richer chords | `--spice 0.65` | Musical embellishment rules. |
-| Hear related versus opposing decisions | `--preset locked` / `--preset opposed` | The circuit settings that shape the relationship between voices. |
-| Add expression | `--qubits 12` | Extra measured bits for note length and accents. |
-| Keep getting fresh decisions | `--evolve` | Uses new measurement outcomes instead of looping the first set. |
-
-**More qubits mean more decision fields**, not automatically better music.
-We keep three pitch bits per voice; extra pairs add duration (10 qubits),
-accents (12), octaves (14), and double attacks or open pad voicings (16).
-The [qubit table below](#what-changes-with-more-qubits) shows the full mapping.
+| Make it faster or slower | `--bpm 120` | Playback speed. The quantum odds stay identical. |
+| Switch from groove to drifting chords | `--mode ambient` | How measured bits become rhythms and harmonies. |
+| Add passing notes or richer chords | `--spice 0.65` | Classical embellishment rules. |
+| Move through a progression | `--progression cycle` | Uses the mode's harmonic path; structured mode moves more slowly. |
+| Hear locked vs. call-and-response voices | `--preset locked` / `--preset opposed` | Entanglement + interference settings linking Bass and Lead. |
+| Add note length, accents, octaves, ratchets | `--qubits 12` or `16` | Extra measured switches per step. |
+| Supply fresh inputs across the piece | `--evolve` | Uses fresh shots for each step; structured motifs can reuse pitch measurements. |
 
 Start with the [run instructions](#run), then try [120 BPM](#set-the-bpm).
-The [technical walkthrough](#exactly-how-the-midi-notes-are-made) below shows
-the exact gate operations and calculations, including this same note example.
+When you want the exact quantum gates and tick math behind the scenes, jump to
+[Exactly how the MIDI notes are made](#exactly-how-the-midi-notes-are-made).
 
 ## Project files
 
@@ -133,14 +370,17 @@ quantum-music/
 ├── main.py                # CLI, settings, reports, and note trace export
 ├── quantum_engine.py      # Coherent circuits and simulator/IBM measurements
 ├── sequencer.py           # Musical interpretation of measured bits
+├── arrangement.py         # Structured motifs, harmony, sections and note provenance
 ├── midi_output.py         # MIDI tracks, timing, and matching note-offs
 ├── preview.py             # Simple offline audio rendering
 ├── generate_examples.py   # Reproduce the included demonstrations
 ├── package_project.py     # Rebuild dist/quantum-music.zip
 ├── requirements*.txt      # Base, IBM, test, and pinned dependencies
 ├── tests/
+├── visualizer/            # Static player, piano roll, explainer and traced IBM examples
 ├── docs/diagrams/          # Beginner diagrams, editable sources, rendering notes
 ├── examples/              # MIDI, WAV, JSON, circuit diagrams, and note traces
+├── .secrets/              # Local IBM credentials, ignored by Git and ZIP export
 ├── output/                # Your generated pieces (created when needed)
 └── dist/quantum-music.zip  # Shareable project, excluding the local environment
 ```
@@ -177,7 +417,7 @@ python main.py --mode ambient --seed 123 --preview
 | One measured step | A sixteenth note | A half note (two beats) |
 | Bass | Short, accented groove | Soft, sustained scale tones |
 | Upper voice | Monophonic arpeggio with optional passing notes | Three- or four-note diatonic pad chords with smooth inversions |
-| A zero rhythm bit | Rest off the fixed downbeat | Hold until the next chord/note onset |
+| A zero rhythm bit | Optional onsets rest; fixed groove anchors remain | Hold unless a harmonic anchor starts a chord |
 | Audio preview | Fast attack, bright plucked tones | Slow attack, softer tones, light stereo echoes |
 | Default file | `output/quantum-techno.mid` | `output/quantum-ambient.mid` |
 
@@ -193,8 +433,9 @@ python main.py --mode ambient --bpm 80 --scale dorian --preset locked \
 Mode selects musical timing and voicing; `--preset` selects circuit settings.
 Ambient is longer for a given step count, and its pad track needs up to four
 voices of polyphony (three with `--spice 0`). Inversions may evolve across pattern repetitions to keep changes
-smooth. Every fourth ambient step anchors a new onset; measured rhythm bits
-control the intervening changes. Preview WAVs add their own simple timbres;
+smooth. Every fourth ambient step anchors a new onset. Structured mode allows
+optional one-bar answers; classic mode allows intervening half-note changes.
+Preview WAVs add their own simple timbres;
 MIDI files use whichever patches you choose in your DAW.
 
 ## Set the BPM
@@ -215,13 +456,16 @@ same seed and circuit controls, it preserves the measured pattern. You can
 also change the tempo of an imported hardware-generated MIDI file in your DAW
 without submitting another quantum job.
 
-## Add movement and musical color
+## Classic movement and musical color
+
+This section describes the original mapping. Add `--arrangement classic` to
+reproduce it; see the structured rules above for the new default.
 
 ```sh
-.venv/bin/python main.py --mode techno --bpm 120 --qubits 16 \
+.venv/bin/python main.py --arrangement classic --mode techno --bpm 120 --qubits 16 \
   --steps 16 --repeats 8 --spice 0.65 --progression cycle --evolve \
   --swing 0.12 --seed 123 --preview --output output/spicy-techno.mid
-.venv/bin/python main.py --mode ambient --bpm 120 --qubits 16 \
+.venv/bin/python main.py --arrangement classic --mode ambient --bpm 120 --qubits 16 \
   --steps 8 --repeats 2 --spice 0.65 --progression cycle --evolve \
   --seed 123 --preview --output output/spicy-ambient.mid
 ```
@@ -239,7 +483,7 @@ without submitting another quantum job.
   replaying the first pattern. It needs at least `steps × repeats` shots.
   The quantum circuit is unchanged; every step still uses a fresh circuit
   preparation/measurement, and there is no entanglement between steps.
-- **`--spice 0 --progression static`**, without `--evolve`, reproduces the original
+- **`--arrangement classic --spice 0 --progression static`**, without `--evolve`, reproduces the original
   simpler musical mapping. The extra-qubit articulation controls still work.
 
 These are explicitly **classical arrangement rules driven by quantum
@@ -261,7 +505,8 @@ Each run saves:
 
 - `.mid`: a type 1 MIDI file with tempo, bass, and lead/pad tracks.
 - `.json`: circuit settings, package versions, ordered measurements, counts,
-  musical settings, and diagnostic statistics.
+  musical settings, diagnostics, MIDI SHA-256, and a version-4 visualization
+  payload with exact note events, section boundaries and measurement references.
 - `.circuit.txt`: the actual circuit, including final measurements.
 - `.notes.csv`: one row for every MIDI note, with its source step and measured
   bitstring, MIDI channel/number, start tick, duration, and velocity.
@@ -271,7 +516,9 @@ Each run saves:
 Normally the first `--steps` measurements make one pattern; `--repeats` reuses
 those decisions. Harmonic areas and embellishments follow the continuous song
 grid, so repeated measurements can still produce musical development.
-With `--evolve`, all `steps × repeats` decisions are used once in order.
+With `--evolve`, all `steps × repeats` step inputs are considered in order.
+Structured motifs can reuse an earlier pitch input; rests and density rules
+can suppress notes. Every emitted note records its actual source indices.
 The default 1,024 shots also provide a larger sample for diagnostics. Unused
 shots are saved in the JSON but do not become extra notes. Outputs with the
 same name are replaced.
@@ -281,15 +528,19 @@ same name are replaced.
 | Option | Meaning |
 | --- | --- |
 | `--mode techno/ambient` | Musical style; defaults to techno. |
+| `--arrangement structured/classic` | Phrase-aware composition (CLI default) or the original mapping. |
+| `--density 0…1` | Optional onset density in structured mode; default 0.65. |
+| `--variation 0…1` | Techno motif substitutions in answering bars; default 0.3. |
+| `--measurements result.json` | Remap saved outcomes locally without a new simulator/QPU sampling run. |
 | `--bpm` | Tempo override; defaults to 128 for techno or 72 for ambient. |
 | `--spice 0…1` | Density of passing notes/pickups or extended chords; default 0.35. |
-| `--progression static/cycle` | Fixed tonic area or the 1–6–3–7 scale-degree cycle. |
+| `--progression static/cycle` | Fixed tonic or mode-specific progression; structured defaults to cycle, classic to static. |
 | `--evolve` | Use fresh measurement outcomes throughout the arrangement. |
 | `--superposition 0…1` | Preparation and recombination angle. Zero leaves all qubits at zero. |
 | `--interference 0…1` | Phase from 0 to π, applied before amplitudes recombine. |
 | `--entanglement 0…1` | Strength of the controlled rotation between corresponding bass/lead bits. |
 | `--qubits 8/10/12/14/16` | Adds measured articulation, accent, octave, and ratchet controls. |
-| `--steps 8 --repeats 4` | Pattern length and repetitions; steps are sixteenths in techno, half notes in ambient. |
+| `--steps N --repeats 4` | Defaults: 32 sixteenths in techno, 8 half notes in ambient; four repetitions. |
 | `--shots 1024` | At least steps, or steps × repeats with `--evolve`. |
 | `--root C --scale minor` | Tonic and scale: minor, dorian, or phrygian. Quote sharp roots such as `"C#"`. |
 | `--swing 0…0.45` | Delays alternating steps by this fraction of a step; defaults to zero in both modes. |
@@ -317,6 +568,10 @@ phase chiefly changes the relationship between voices. At zero entanglement,
 phase changes each voice's individual note probabilities.
 
 ## Exactly how the MIDI notes are made
+
+The quantum stages are shared by both arrangements. The detailed original
+note mapping below is for `--arrangement classic`; structured mapping is in
+`arrangement.py` and described in the visualizer section above.
 
 ```text
 Quantum settings → coherent Qiskit circuit → joint measured bitstrings
@@ -348,20 +603,19 @@ gives opposite bits after recombination. These properties are tested exactly.
 For each possible bitstring x, the circuit has a complex amplitude a(x).
 Its measurement probability is **P(x) = |a(x)|²**. Phase gates change relative
 phases; the final rotations recombine amplitudes, which can reinforce or cancel
-before we take these squared magnitudes. Merely applying a phase and measuring
+before the final squaring. Merely applying a phase and measuring
 without recombination would miss that effect in this construction.
 
 The simulator builds this final state with Qiskit `Statevector` and samples it
 with `sample_memory`. A seed makes that classical sampling reproducible. The
 IBM path submits the final measured circuit and uses the returned shot
-bitstrings in their supplied order. We never expand an unordered histogram into
-an invented melody order. Counts are only for diagnostics.
+bitstrings in their supplied order. A histogram shows frequency but loses order, so it
+serves only as a diagnostic.
 
 The local engine **classically simulates a coherent quantum circuit** and samples
 its Born probabilities. It makes no claim of quantum advantage or a physical
 quantum source. Each shot represents a fresh preparation; entanglement is
-between voices within one step, not between successive steps. The full circuit
-is a product of entangled pairs, not a globally entangled many-qubit state.
+between voices within one step, not between successive steps. Each pair evolves separately from the other pairs.
 
 The reported entropy is calculated from the **ideal** state across the bass/lead
 partition. Bit agreement is a classical measurement statistic, not an
@@ -386,21 +640,26 @@ For 8 qubits, bits 0–3 belong to bass and bits 4–7 to the upper voice. For 1
 bits 0–7 belong to bass and bits 8–15 to the upper voice. Within each register,
 `value & 7` reads pitch index 0–7, and `value & 8` reads the rhythm bit.
 
-The C natural minor scale is the semitone list **[0, 2, 3, 5, 7, 8, 10, 12]**.
-The techno lead directly selects that list. Techno bass first maps the pitch
+The C natural minor scale has the seven semitone offsets **[0, 2, 3, 5, 7, 8, 10]**
+(so degrees 0–7 span **[0, 2, 3, 5, 7, 8, 10, 12]**).
+The techno lead uses those degrees directly. Techno bass first maps the pitch
 index through **[0, 0, 4, 2, 0, 6, 4, 7]**, favoring tonic and fifth. Thus eight
 measured values do not necessarily give eight different bass notes. The tonic
 name adds a semitone offset, and the initial MIDI bases are 36 for techno bass
 and 60 for its lead. With progression enabled, its scale-degree offset is added
-before the semitone lookup. Degrees beyond one octave wrap through the seven
-scale tones with the appropriate octave change.
+before the semitone lookup; degrees beyond one octave wrap through the seven
+scale tones, and base pitches fold by octaves into MIDI 36–50 (bass) and 60–74
+(lead) before any measured octave lift so progressions stay in register.
 
 Ambient uses the measured pitch as a scale degree for bass and pad. Bass chooses
-the closest matching pitch in MIDI range 36–59, before any measured octave lift.
+the closest matching pitch in MIDI range 36–51, before any measured octave lift.
 The pad builds scale degrees **[d, d+2, d+4]**, optionally adding **d+6** (seventh)
-or **d+8** (ninth) when spice selects the step. It tries inversions and octaves,
-keeping the unshifted chord within MIDI 48–84 and minimizing movement of matched
-voices from the previous chord. Measured octave/open-voicing bits apply afterward.
+or **d+8** (ninth) when spice selects the step. It tries inversions and octaves
+(keeping ninths above the core triad), keeping the unshifted chord within MIDI
+48–84 and minimizing voice movement from the previous chord—including across
+three- and four-note transitions. Measured octave/open-voicing bits apply
+afterward, folding the chord down by octaves if needed so top notes stay at or
+below MIDI 88.
 
 ### 4. Set onset, duration, and velocity
 
@@ -465,7 +724,7 @@ note; the next onset also determines how long it is held.
 
 ## What changes with more qubits?
 
-We divide the total equally between the two voices. Every extra **pair** adds
+Each voice gets half the qubits. Every extra **pair** adds
 one measured musical control per voice:
 
 | Total qubits | Bits per voice | Possible joint bitstrings | Additional musical control | Raw statevector size |
@@ -482,15 +741,15 @@ nonzero or equal probability. Interference can suppress many outcomes entirely.
 The final ambient bass bit is currently unused; its paired pad bit opens the
 voicing. More qubits do **not** mean 65,536 pitches or better composition by
 themselves. They give a larger set of joint pitch/rhythm/expression decisions,
-and the musical mapping decides which are useful. I suggest 12 qubits for
-articulation and dynamics, then 16 for more active sequences.
+and the musical mapping decides which are useful. Try 12 qubits for articulation and
+dynamics, then 16 for more active sequences.
 
 An n-qubit statevector has 2ⁿ complex amplitudes. The size column is calculated
 using 16 bytes per amplitude, before Python, workspace, diagnostics, and sample
 storage overhead. It doubles per qubit, or quadruples per added pair. See the
 [Qiskit statevector memory reference](https://qiskit.github.io/qiskit-aer/stubs/qiskit_aer.StatevectorSimulator.html).
 
-Our current circuit remains a **product of independent entangled pairs**. Adding
+The music circuit treats each pair independently. Adding
 qubits adds more such pairs; it does not create global entanglement among every
 note attribute. A specialized simulator could exploit that structure; this
 implementation uses a full Qiskit statevector for clarity and circuit inspection.
@@ -518,8 +777,8 @@ The core adapter is already implemented: it compiles the circuit for a selected
 QPU, submits it through IBM's client-side Sampler in job mode, and maps the
 returned measurements into local MIDI. Both musical modes and any supported
 BPM work with it. Qiskit 2.6.1 and qiskit-ibm-runtime 0.51.0 are installed in the
-workspace environment. An authenticated physical-hardware run remains to be
-verified.
+workspace environment. The first physical-hardware run completed successfully
+on **11 December 2026**, using **ibm_kingston**, **8 qubits**, and **1,024 shots**.
 
 For the first 8-qubit, 1,024-shot experiment, start with the **Open Plan**. As
 checked on 27 October 2026, IBM documents up to **10 minutes of QPU usage per
@@ -533,7 +792,7 @@ is quantum compute usage, not the duration of the song. See
    its CRN (instance identifier).
 3. Create an API key from the platform dashboard. Save the key locally with
    Qiskit using the command below. The key is entered at a hidden terminal
-   prompt, not placed in the command or project files.
+   prompt and saved in the project's ignored `.secrets` folder.
 
 These steps follow IBM's [account setup](https://quantum.cloud.ibm.com/docs/en/guides/cloud-setup),
 [instance setup](https://quantum.cloud.ibm.com/docs/en/guides/instances), and
@@ -544,26 +803,38 @@ From the project directory, save a dedicated account configuration once:
 ```sh
 .venv/bin/python -c "
 from getpass import getpass
+import os
+from pathlib import Path
 from qiskit_ibm_runtime import QiskitRuntimeService
+os.umask(0o077)
+credentials = Path('.secrets/qiskit-ibm.json').resolve()
+credentials.parent.mkdir(mode=0o700, exist_ok=True)
+credentials.parent.chmod(0o700)
 QiskitRuntimeService.save_account(
     name='quantum-music-open',
     token=getpass('IBM API key: '),
     instance=input('Open Plan instance CRN: ').strip(),
+    filename=str(credentials),
+    set_as_default=True,
 )
+credentials.chmod(0o600)
 "
 ```
 
 Use the CRN of your Open Plan instance to bind this configuration to that
-instance. Qiskit saves the credentials in its own local account store. This
-command does not replace a configuration already named `quantum-music-open`.
-If you already saved a named account, use that name instead in the next commands.
+instance. The sequencer automatically reads `.secrets/qiskit-ibm.json` inside
+the project. `.secrets/` is ignored by Git and excluded from the project ZIP;
+the setup above restricts the folder and file to your local user. This command
+does not replace an account already named `quantum-music-open` in that file.
+When the project credential file does not exist, the sequencer uses Qiskit's
+standard account store. `--ibm-account NAME` selects a saved account by name.
 
 List available operational QPUs; this only queries the service and submits no job:
 
 ```sh
 .venv/bin/python - <<'PY'
-from qiskit_ibm_runtime import QiskitRuntimeService
-service = QiskitRuntimeService(name='quantum-music-open')
+from quantum_engine import connect_ibm
+service = connect_ibm('quantum-music-open')
 for backend in service.backends(operational=True, simulator=False, min_num_qubits=8):
     print(backend.name, backend.num_qubits, 'qubits')
 PY
@@ -602,15 +873,19 @@ The simulator result is saved before waiting for IBM. Different finite samples
 already differ without hardware noise; this distance is not hardware fidelity,
 and an audible difference alone cannot establish a quantum effect.
 
-Hardware support is provided as an optional adapter. No real IBM QPU job was
-submitted during development. The installed IBM Sampler and transpiler are
-tested against a local simulator with the account service replaced by a test
-double; authentication, queues, and physical hardware remain unverified.
+Hardware support is provided as an optional adapter. The installed IBM Sampler
+and transpiler have automated tests against a local simulator with the account
+service replaced by a test double. The first authenticated QPU run also verified
+submission, measurement retrieval, MIDI export, and audio rendering end to end.
+That run produced a 175-note techno arrangement at 120 BPM; the same measurements
+also drive an ambient version without another QPU submission. Local results
+live in `output/ibm-2026-12-11/`, which is not included in Git or the ZIP.
 
 ## Verify
 
 ```sh
 python -m unittest discover -s tests -v
+node --test visualizer/tests.mjs
 ```
 
 Tests cover analytic interference probabilities, entanglement and phase
@@ -631,7 +906,7 @@ Regenerate demonstrations and the ZIP from the project directory:
 ```
 
 The bundle is written to `dist/quantum-music.zip`. It includes source,
-documentation, tests, requirements, and examples. It excludes `.venv`,
+documentation, tests, requirements, examples, and the static visualizer. It excludes `.venv`,
 temporary caches, personal `output` files, credentials, and `dist` itself.
 
 Implementation references:

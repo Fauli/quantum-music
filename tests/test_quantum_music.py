@@ -12,9 +12,9 @@ import numpy as np
 
 from midi_output import write_midi
 from preview import write_preview
-from quantum_engine import (QuantumConfig, build_circuit, ideal_diagnostics, ideal_state,
-                            sample_simulator, split_outcome)
-from sequencer import SequenceConfig, sequence
+from quantum_engine import (MeasurementBatch, QuantumConfig, build_circuit, ideal_diagnostics,
+                            ideal_state, measurement_statistics, sample_simulator, split_outcome)
+from sequencer import SequenceConfig, _close_voicing, sequence
 
 
 class QuantumPhysicsTests(unittest.TestCase):
@@ -65,6 +65,16 @@ class QuantumPhysicsTests(unittest.TestCase):
 
     def test_bit_order(self):
         self.assertEqual(split_outcome("00111001", 4), (9, 3))
+
+    def test_measurement_statistics_separates_per_bit_and_exact_pitch_agreement(self):
+        # bass=0001 (1), lead=0011 (3): 2 of 3 pitch bits agree, exact 3-bit pitch differs,
+        # rhythm bit (bit 3) agrees (0 == 0), total 3 of 4 bits agree.
+        stats = measurement_statistics(MeasurementBatch(["00110001"], "test"), 4)
+        self.assertAlmostEqual(stats["pitch_bit_agreement"], 2 / 3)
+        self.assertAlmostEqual(stats["pitch_value_agreement"], 0.0)
+        self.assertAlmostEqual(stats["rhythm_bit_agreement"], 1.0)
+        self.assertAlmostEqual(stats["mean_bit_agreement"], 3 / 4)
+        self.assertAlmostEqual(stats["register_agreement"], 0.0)
 
 
 class MusicalOutputTests(unittest.TestCase):
@@ -183,7 +193,7 @@ class MusicalOutputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "demo.mid"
             result = subprocess.run([sys.executable, str(script), "--output", str(path),
-                                     "--seed", "123", "--preview"], capture_output=True, text=True)
+                                     "--steps", "8", "--seed", "123", "--preview"], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             report = json.loads(path.with_suffix(".json").read_text())
             self.assertEqual(report["statistics"]["shots"], 1024)
@@ -214,6 +224,18 @@ class ArrangementTests(unittest.TestCase):
         lead = tracks["Quantum Lead"][1]
         self.assertEqual((bass.start, bass.duration, bass.note, bass.velocity, bass.channel), (120, 96, 36, 82, 0))
         self.assertEqual((lead.start, lead.duration, lead.note, lead.velocity, lead.channel), (120, 96, 65, 74, 1))
+
+    def test_documented_four_step_techno_and_ambient_walkthrough(self):
+        shots = ["00000000", "10111001", "01001010", "11000011"]
+        techno = sequence(shots, 4, SequenceConfig(steps=4, repeats=1, bpm=120, spice=0))
+        self.assertEqual([(n.step, n.note) for n in techno["Quantum Bass"]], [(0, 36), (1, 36), (2, 43)])
+        self.assertEqual([(n.step, n.note) for n in techno["Quantum Lead"]], [(0, 60), (1, 65), (3, 67)])
+        ambient = sequence(shots, 4, SequenceConfig(steps=4, repeats=1, bpm=120, spice=0, mode="ambient"))
+        self.assertEqual([(n.step, n.note) for n in ambient["Quantum Bass"]], [(0, 48), (1, 50), (2, 51)])
+        pad_by_step = {}
+        for note in ambient["Quantum Pad"]:
+            pad_by_step.setdefault(note.step, []).append(note.note)
+        self.assertEqual(pad_by_step, {0: [60, 63, 67], 1: [60, 65, 68], 3: [58, 62, 67]})
 
     def test_spice_adds_passing_notes_and_extended_chords(self):
         bits = ["10011001"] * 4
@@ -276,6 +298,10 @@ class ArrangementTests(unittest.TestCase):
                             events = []
                             for note in notes:
                                 self.assertTrue(0 <= note.note <= 127)
+                                if mode == "techno":
+                                    self.assertLessEqual(note.note, 62 if channel == 0 else 88)
+                                else:
+                                    self.assertLessEqual(note.note, 63 if channel == 0 else 88)
                                 self.assertTrue(1 <= note.velocity <= 127)
                                 self.assertGreater(note.duration, 0)
                                 self.assertLessEqual(note.start + note.duration, config.total_ticks)
@@ -305,6 +331,27 @@ class ArrangementTests(unittest.TestCase):
                 rows = list(csv.DictReader(trace))
             self.assertTrue(any(int(row["measurement_index"]) >= 4 for row in rows))
             self.assertTrue(all(row["measurement_index"] == row["step_zero_based"] for row in rows))
+
+    def test_close_voicing_handles_ninths_voice_count_changes_and_high_chords(self):
+        # C minor add9 (C, Eb, G, D9) should keep the 9th above the triad without a D-Eb semitone rub.
+        voicing = _close_voicing((60, 63, 67, 74), (60, 63, 67))
+        self.assertEqual(voicing, (60, 63, 67, 74))
+        self.assertTrue(all(b - a >= 2 for a, b in zip(voicing, voicing[1:])))
+        # High starting chords (e.g. root B + high progression degree + 9th) must still normalize cleanly.
+        high_voicing = _close_voicing((96, 99, 103, 110), (60, 63, 67))
+        self.assertTrue(48 <= high_voicing[0] and high_voicing[-1] <= 84)
+        # Transitioning 3 -> 4 voices considers the 4th voice rather than ignoring it.
+        low_target = _close_voicing((60, 63, 67, 70), (51, 55, 60))
+        self.assertLessEqual(low_target[-1], 67)
+
+    def test_techno_ornament_stays_a_scale_neighbor_when_progression_folds(self):
+        # Step 51 is bar 3 (harmony offset 6), step % 4 == 3; degree 13 folds down an octave,
+        # and the passing note must still be within 2 semitones of the main lead note.
+        config = SequenceConfig(steps=64, repeats=1, root="B", spice=1, progression="cycle")
+        tracks = sequence(["11111111"] * 64, 4, config)
+        step51 = [note for note in tracks["Quantum Lead"] if note.step == 51]
+        self.assertEqual(len(step51), 2)
+        self.assertIn(abs(step51[1].note - step51[0].note), (1, 2))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+{
+  "name": "quantum-wave-sculptures",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 serve.py",
+    "test": "node --test tests/*.test.mjs",
+    "examples": "node generate-examples.mjs",
+    "build": "node build-comparison-viewer.mjs && node reef/build.mjs",
+    "site": "npm run build && node build-studio-site.mjs",
+    "reef": "node reef/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

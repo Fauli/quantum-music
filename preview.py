@@ -30,7 +30,7 @@ def write_preview(path: Path, tracks: dict[str, list[NoteEvent]], config: Sequen
                 decay = 0.05 if ambient else (5 if note.channel == 0 else 3)
                 brightness = np.exp(-t * harmonic * decay)
                 tone += np.sin(2 * np.pi * frequency * harmonic * t) * brightness / harmonic**(2 if ambient else 1)
-            attack = min(0.35, duration / 3) if ambient else 0.005
+            attack = max(1e-4, min(0.35, duration / 3)) if ambient else 0.005
             envelope = np.minimum(t / attack, 1) * np.exp(-t * (0.035 if ambient else 2))
             envelope *= np.clip((duration + release - t) / release, 0, 1)
             gain = (0.25 if note.channel == 0 else 0.18) if ambient else 0.3

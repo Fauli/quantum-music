@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111819">
+  <meta name="description" content="Turn a simulated quantum walk into a sculptural landscape. Explore interference, compare classical motion, and export a solid relief.">
+  <title>Quantum Wave Studio</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="./" aria-label="Quantum Wave Studio home"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M2 20 Q10 -8 18 16 T34 12 M2 26 Q10 0 18 22 T34 18"/></svg><span>QUANTUM<br><b>WAVE STUDIO</b></span></a>
+    <div class="header-note"><span class="status-dot"></span> Local simulation <span class="divider">/</span> 0 QPU seconds</div>
+    <a class="about-link" href="#about">How it works</a>
+  </header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">EXPERIMENTS IN COMPUTATIONAL FORM</p><h1>Turn a quantum walk<br><em>into a sculpture.</em></h1></div><p class="intro-copy">Try changing the starting phase. Watch the ridges move. Download the shape for a 3D printer.<a class="learn-link" href="#about">Where does the shape come from?</a><a class="learn-link" href="ghost-reef.html">Play Ghost Reef and print your own sculpture →</a><a class="learn-link" href="comparison.html">Compare alien coral with the simulation</a></p></section>
+    <div class="studio-actions"><div><label for="study-select">Start with a study</label><select id="study-select"></select></div><div class="action-buttons"><button id="evolve" aria-pressed="false">Watch it grow</button><button id="discover">Discover a variation</button></div></div>
+    <section class="studio" aria-label="Sculpture studio">
+      <div class="view-column">
+        <div id="viewport" class="viewport">
+          <div class="art-label"><span class="eyebrow" id="study-label">QUANTUM WALK / BLOOM</span><h2 id="art-title">Bloom</h2><p id="art-subtitle">A balanced interference field</p></div>
+          <div class="view-tools"><button id="rotate" class="icon-button" aria-label="Start automatic rotation" aria-pressed="false" title="Rotate automatically">↻</button><button id="reset-view" class="icon-button" aria-label="Reset camera view" title="Reset camera view">⌖</button></div>
+          <canvas id="scene" aria-label="Interactive 3D relief. Drag to rotate; scroll or pinch to zoom." tabindex="0"></canvas>
+          <canvas id="probability" class="probability" aria-label="Raw position probability map" hidden></canvas>
+          <div id="render-error" class="render-error" hidden></div>
+          <div class="view-footer"><span id="view-hint">Drag to explore <span>·</span> Scroll to zoom</span><div class="segmented view-switch" aria-label="Visualization"><button id="view-sculpture" aria-pressed="true">Sculpture</button><button id="view-probability" aria-pressed="false">Probability</button></div></div>
+          <div id="loading" class="loading">Shaping the wave…</div>
+        </div>
+        <div class="readout"><div><span id="mode-stat">13</span><small id="mode-stat-label">simulated qubits</small></div><div><span id="peak-stat">—</span><small>peak probability</small></div><div><span id="spread-stat">—</span><small>position entropy · bits</small></div><div><span id="dimensions-stat">160 × 160</span><small id="dimensions-label">base size · mm</small></div></div>
+      </div>
+      <aside class="controls" aria-label="Sculpture controls">
+        <div class="panel-heading"><h2>Shape the wave</h2><span>LIVE</span></div>
+        <div class="segmented model-switch" aria-label="Walk model"><button id="quantum" aria-pressed="true">Quantum</button><button id="classical" aria-pressed="false">Classical</button></div>
+        <p class="model-caption" id="model-caption">Paths interfere. Peaks gather, valleys open.</p>
+        <div class="control"><label for="steps">Walk steps <output id="steps-value">16</output></label><input id="steps" type="range" min="0" max="24" step="1" value="16"><p>How far the wave has evolved.</p></div>
+        <div class="origin-control"><span>Starting places</span><div class="segmented"><button id="one-source" aria-pressed="true">One</button><button id="two-sources" aria-pressed="false">Two</button></div><p>One walker, starting in one place or a blend of two.</p></div>
+        <div class="control" id="source-phase-control" hidden><label for="sourcePhase">Between the origins <output id="sourcePhase-value">0°</output></label><input id="sourcePhase" type="range" min="0" max="360" step="5" value="0"><p>Change the phase between the two starting places.</p></div>
+        <details class="advanced"><summary>Fine-tune the quantum walk</summary>
+        <div class="control"><label for="angle">Coin angle <output id="angle-value">45°</output></label><input id="angle" type="range" min="15" max="75" step="1" value="45"><p>Mixes the two directions at every step.</p></div>
+        <div class="control"><label for="phase">Starting phase <output id="phase-value">90°</output></label><input id="phase" type="range" min="0" max="360" step="5" value="90"><p>Changes how the paths meet.</p></div>
+        <div class="control"><label for="lens">Phase lens <output id="lens-value">0.0</output></label><input id="lens" type="range" min="0" max="2" step="0.05" value="0"><p>A spatial phase that reshapes interference.</p></div>
+        </details>
+        <div class="section-rule"><span>THE PHYSICAL FORM</span></div>
+        <div class="segmented form-switch" aria-label="Sculpture form"><button id="form-relief" aria-pressed="true">Relief</button><button id="form-vessel" aria-pressed="false">Vessel</button></div><p class="form-caption" id="form-caption">Probability becomes height on a flat tile.</p>
+        <div class="control compact"><label for="height">Wave height <output id="height-value">32 mm</output></label><input id="height" type="range" min="10" max="55" step="1" value="32"></div>
+        <div class="control compact"><label for="smoothing">Surface softness <output id="smoothing-value">1.2</output></label><input id="smoothing" type="range" min="0.3" max="2.4" step="0.1" value="1.2"></div>
+        <div class="material-row"><span>Finish</span><div aria-label="Material finish"><button class="swatch porcelain" data-material="porcelain" aria-label="Porcelain finish" aria-pressed="true"></button><button class="swatch jade" data-material="jade" aria-label="Jade finish" aria-pressed="false"></button><button class="swatch copper" data-material="copper" aria-label="Copper finish" aria-pressed="false"></button></div><span id="material-name">Porcelain</span></div>
+        <button class="export-primary" id="export-stl">Download sculpture <span>STL</span></button>
+        <div class="export-secondary"><button id="export-png">Save image</button><span>·</span><button id="export-json">Save experiment</button></div>
+        <p class="export-note" id="export-note">Solid relief · 160 mm square · 3 mm base</p>
+      </aside>
+    </section>
+    <section class="studies" aria-labelledby="studies-title"><div class="section-heading"><h2 id="studies-title">Start somewhere unexpected.</h2><p>Six studies. Two ways to make them physical.</p></div><div id="presets" class="preset-grid"></div></section>
+    <section id="about" class="walkthrough" aria-labelledby="how-title">
+      <div class="lesson-heading"><div><p class="eyebrow">NO QUANTUM DEGREE NEEDED</p><h2 id="how-title">How does a walk become a sculpture?</h2></div><p>Each square gets a height based on how likely the walker is to finish there.</p></div>
+      <div class="lesson-cards">
+        <article><canvas id="lesson-start" width="256" height="160" aria-label="The starting positions of the current walk"></canvas><span class="lesson-tag">START</span><h3>Put a possibility on a grid.</h3><p id="start-story">The walker starts in the middle of a 64 × 64 board. That is a location in the calculation, like a piece on a chessboard.</p></article>
+        <article><canvas id="lesson-spread" width="256" height="160" aria-label="The current walk after its first four steps"></canvas><span class="lesson-tag">SPREAD</span><h3>Keep the possible routes.</h3><p id="routes-story">A quantum “coin” mixes left and right, then up and down. The simulator keeps track of amplitudes until the last step.</p><p class="live-note" id="spread-story">Preview after four steps.</p></article>
+        <article><canvas id="lesson-chance" width="256" height="160" aria-label="Final raw probability distribution of the current walk"></canvas><span class="lesson-tag">INTERFERE</span><h3>Some routes help. Others cancel.</h3><p id="interference-story">Each route carries a size and a phase, like a tiny turning arrow. Arrows that line up add; opposing arrows can cancel. Squaring the combined arrow’s length gives the chance of an outcome.</p><p class="live-note" id="chance-story"></p></article>
+        <article><canvas id="lesson-form" width="256" height="160" aria-label="The mapped surface of the current sculpture"></canvas><span class="lesson-tag">SCULPT</span><h3>Give the chance map a surface.</h3><p id="form-story">More likely places become higher points. The drawing program smooths neighbouring points and adds a solid base for printing.</p></article>
+      </div>
+      <div class="lesson-try"><div><h3>Try a tiny experiment.</h3><p>Start with two places, then change the phase between them. Watch some ridges grow while others shrink. The exact pattern depends on the walk.</p></div><div><button id="try-origins">Try two starting places</button><button id="try-classical">Compare without interference</button></div></div>
+      <div class="lesson-columns"><article><h3>What is doing the quantum part?</h3><p>The simulated coin, the possible routes, and their interference determine the <strong>chance of ending at each position</strong>. “Two origins” means one walker in a superposition of starting places. It does not add a second particle.</p><p>Classical mode adds ordinary probabilities after each move. The phases no longer matter, and the interference disappears.</p></article><article><h3>What can the artist change?</h3><p>You can change <strong>how chance becomes geometry</strong> by adjusting the smoothing, height, shape and finish. On a vessel, X wraps around the circumference and Y runs from foot to rim.</p><p>Heights use a square-root scale so quieter details remain visible. Each sculpture and animation frame is scaled to its own peak. Twice as tall does not mean twice as likely.</p></article></div>
+      <details class="noob-faq"><summary>Is the quantum computer making this live?</summary><p>This studio simulates the quantum math in your browser and uses <strong>zero QPU seconds</strong>. In one smaller version of Duet, a real IBM processor used four seconds of quantum time for 8,192 shots. Each measurement gives one position, and counting those positions estimates the chance map. <a href="comparison.html">Explore alien coral and compare it with the simulation</a>; opening that comparison uses no more quantum time.</p></details>
+      <details class="noob-faq"><summary>Why 13 qubits, and what is “entropy”?</summary><p>Six bits label 64 X positions, six label 64 Y positions, and one is the quantum coin: 13 qubits. “Position entropy” summarizes how spread out the outcome chances are. A certain result has zero entropy; a more evenly spread distribution has more. It does not rate the beauty or quality of a sculpture.</p></details>
+      <a class="model-link" href="README.md">Read the exact model and export notes</a>
+    </section>
+  </main>
+  <footer><span>QUANTUM WAVE STUDIO</span><span>A companion experiment to Quantum Music.</span><span>Computed locally. Yours to make.</span></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>

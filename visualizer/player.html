@@ -1,0 +1,45 @@
+<main>
+    <div class="music-title"><div><h1>MIDI <em>Lab</em></h1><p>Press play and follow the white line. Each little block is a note.</p></div><a href="#ableton">Ableton guide ↓</a></div>
+    <section id="workspace" class="workspace" aria-label="MIDI visualizer">
+      <div class="workspace-top"><div class="mode-switch" aria-label="Choose an example"><button id="techno" class="selected" aria-pressed="true">Techno <span>Pulse engine</span></button><button id="ambient" aria-pressed="false">Ambient <span>Drift field</span></button></div><div class="file-actions"><label class="button secondary" for="files">Load your MIDI</label><input id="files" type="file" accept=".mid,.midi,.json" multiple class="visually-hidden"><a id="download" class="button" download>Download MIDI</a></div></div>
+      <div class="piece-header"><div><p class="eyebrow" id="source-tag">LOADING EXAMPLE</p><h2 id="piece-title">Pulse engine</h2><p id="piece-description"></p></div><div class="metrics" id="metrics"></div></div>
+      <div class="transport"><button id="play" class="play" disabled>Play</button><button id="reset" class="icon-button" aria-label="Return to start" title="Return to start">↺</button><span id="time" class="time">0:00 / 0:00</span><label class="tempo-label">BPM <input id="bpm" type="number" min="20" max="300" value="120" aria-label="Playback BPM"></label><label class="loop"><input id="loop" type="checkbox" checked> Loop</label><label class="volume">Volume <input id="volume" type="range" min="0" max="100" value="45"></label><label class="zoom">View <select id="zoom"><option value="1">Full piece</option><option value="2">Zoom ×2</option><option value="4">Zoom ×4</option></select></label></div>
+      <div class="roll-heading"><div id="track-controls" class="track-controls"></div><span>Higher notes sit higher. Longer notes stretch farther.</span></div>
+      <div id="roll-scroll" class="roll-scroll"><svg id="roll" role="group" aria-label="Piano roll. Select a note to see how it was made." viewBox="0 0 1120 360"></svg></div>
+      <div class="seek-row"><label for="seek">Position</label><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Playback position"><span id="bar-label">Bar 1</span></div>
+      <p class="small roll-help">Tap a note to see why it’s here. Tap an empty spot to move the playhead, or a track name to mute it.</p>
+      <p id="status" role="status" aria-live="polite">Loading the IBM example…</p>
+      <div class="note-inspector"><div class="note-summary"><p class="eyebrow">YOUR NOTE</p><h3 id="note-title">Select a note</h3><p id="note-subtitle"></p><dl id="note-facts"></dl><div class="note-buttons"><button id="hear" class="text-button">Hear it</button><button id="next-note" class="text-button">Next note →</button></div></div><div class="note-origin"><div id="note-bits"></div><p id="note-explanation"></p></div></div>
+      <details class="upload-help"><summary>Using your own files</summary><p>Choose a <strong>.mid</strong> file to view and play its notes. Add its matching <strong>.json</strong> report from this sequencer to reveal quantum measurements and musical rules. You can select both together, or add the JSON afterward. Files are read in this browser and are never uploaded.</p><p>Standard MIDI format 0 and 1, up to 5 MB and 5,000 notes. Changing BPM here changes playback speed. The file keeps its own tempo changes. The preview does not reproduce sustain pedals, pitch bends, drum kits or instrument patches. Downloads retain the file’s original tempo. Grid bars use the first time signature.</p></details>
+    </section>
+
+    <section id="process" class="process">
+      <div class="section-title"><h2>Did the chip write <em>that note?</em></h2></div>
+      <p class="story-lead">Listen to the first two bass notes in Techno. The first is always C because the bar starts on the root of the chord. The second is B♭ because the chip returned 110. How does 110 pick a note?</p>
+      <div class="process-tabs" role="tablist" aria-label="From qubits to a bass note">
+        <button id="stage-0" role="tab" aria-controls="stage-panel" aria-selected="true" class="active"><strong>1. Set the odds</strong><small>What the chip does</small></button>
+        <button id="stage-1" role="tab" aria-controls="stage-panel" aria-selected="false" tabindex="-1"><strong>2. Read a shot</strong><small>Where the digits come from</small></button>
+        <button id="stage-2" role="tab" aria-controls="stage-panel" aria-selected="false" tabindex="-1"><strong>3. Find the note</strong><small>Why it plays B♭</small></button>
+        <button id="stage-3" role="tab" aria-controls="stage-panel" aria-selected="false" tabindex="-1"><strong>4. Hear the MIDI</strong><small>What makes the sound</small></button>
+      </div>
+      <div id="stage-panel" class="stage-panel" role="tabpanel" aria-labelledby="stage-0"><div id="stage-text"></div><div id="stage-visual"></div></div>
+      <p class="small">This walkthrough follows the Techno recording. The note inspector above follows whichever music you’ve loaded. <button id="find-example" class="text-button">Show me that B♭ in Techno ↑</button></p>
+    </section>
+    <section class="two-column">
+      <article class="info-panel"><h2>Same numbers, <em>different music.</em></h2>
+        <p>Both pieces start with the same 1,024 answers from IBM. Switch between Techno and Ambient. What makes them sound so different?</p>
+        <div class="mode-explanation"><span class="tag techno-tag">TECHNO</span><h3>Follow the bass.</h3><p>The bass keeps returning to the first two bars. Sometimes a new answer changes a note. Other times it just makes the same note shorter or louder.</p></div>
+        <div class="mode-explanation"><span class="tag ambient-tag">AMBIENT</span><h3>Listen for the chord slowly opening up.</h3><p>The notes of each chord start a little apart. The chord progression is fixed. The digits help fill in the notes. This is the music under the bells in Ghost Reef.</p></div>
+        <p class="small">The bells come from a different experiment with five qubits. <button id="go-walks" class="text-button">Watch the walk that grew the reef →</button></p>
+      </article>
+      <article class="info-panel"><h2>Why use <em>16 qubits?</em></h2><p>Try switching to eight below. Count the digits available for each instrument. This changes the diagram only.</p>
+        <div class="qubit-switch"><button id="q8" aria-pressed="false">8 qubits</button><button id="q16" class="selected" aria-pressed="true">16 qubits</button></div><div id="qubit-map"></div><p id="qubit-explanation"></p>
+        <p class="small">Three digits can pick one of eight pitches. The others can make a note louder, hold it longer or squeeze in a quick second note.</p>
+      </article>
+    </section>
+    <section class="results info-panel"><div><h2>Which answers kept coming back?</h2><p id="counts-intro"></p><p>Each bar counts repeats of a particular row of digits. A long bar means that answer came up often. To see when a note played, look at the piano roll above.</p><p class="small">Two parts can move together for lots of reasons. These counts alone can’t establish entanglement.</p></div><div id="histogram" class="histogram" aria-label="Most frequent measurements"></div></section>
+    <section id="ableton" class="ableton info-panel"><div><h2>Try your own <em>sounds.</em></h2><p>What would the same part sound like on your favourite synth? You can keep every note and change the instrument.</p><a href="https://help.ableton.com/hc/en-us/articles/209068169-Understanding-MIDI-files" target="_blank" rel="noreferrer">Ableton’s MIDI import guide ↗</a></div>
+      <ol><li><strong>Pick a piece.</strong><span>Choose Techno or Ambient and click Download MIDI.</span></li><li><strong>Drag it into Live.</strong><span>Open Arrangement View and drop the file at the start of bar 1. Both examples use 120 beats per minute.</span></li><li><strong>Choose your instruments.</strong><span>Try a deep bass sound on the first track and a pluck or soft pad on the second. Press Space to play.</span></li></ol>
+    </section>
+    <footer><span>Quantum Wave Studio</span><a href="https://github.com/Fauli/quantum-music" target="_blank" rel="noreferrer">Project on GitHub ↗</a></footer>
+  </main>

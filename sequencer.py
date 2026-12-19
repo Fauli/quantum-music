@@ -9,10 +9,11 @@ TICKS_PER_BEAT = 480
 STEP_TICKS = TICKS_PER_BEAT // 4
 MODES = ("techno", "ambient")
 PROGRESSIONS = ("static", "cycle")
+ARRANGEMENTS = ("classic", "structured")
 SCALES = {
-    "minor": (0, 2, 3, 5, 7, 8, 10, 12),
-    "dorian": (0, 2, 3, 5, 7, 9, 10, 12),
-    "phrygian": (0, 1, 3, 5, 7, 8, 10, 12),
+    "minor": (0, 2, 3, 5, 7, 8, 10),
+    "dorian": (0, 2, 3, 5, 7, 9, 10),
+    "phrygian": (0, 1, 3, 5, 7, 8, 10),
 }
 ROOTS = {"C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3,
          "E": 4, "F": 5, "F#": 6, "Gb": 6, "G": 7, "G#": 8,
@@ -31,8 +32,16 @@ class SequenceConfig:
     spice: float = 0.35
     progression: str = "static"
     evolve: bool = False
+    arrangement: str = "classic"
+    density: float = 0.65
+    variation: float = 0.3
 
     def __post_init__(self):
+        if self.arrangement not in ARRANGEMENTS:
+            raise ValueError("arrangement must be classic or structured")
+        for name in ("density", "variation"):
+            if not math.isfinite(getattr(self, name)) or not 0 <= getattr(self, name) <= 1:
+                raise ValueError(f"{name} must be between 0 and 1")
         if self.mode not in MODES:
             raise ValueError("mode must be techno or ambient")
         if self.progression not in PROGRESSIONS:
@@ -76,6 +85,10 @@ class NoteEvent:
     note: int
     velocity: int
     channel: int
+    step: int = 0
+    measurement_index: int | None = None
+    pitch_measurement_index: int | None = None
+    explanation: str = ""
 
 
 def sequence(bitstrings: list[str], width: int, config: SequenceConfig) -> dict[str, list[NoteEvent]]:
@@ -84,6 +97,9 @@ def sequence(bitstrings: list[str], width: int, config: SequenceConfig) -> dict[
     if len(bitstrings) < config.required_shots:
         raise ValueError(f"need at least {config.required_shots} shots for this arrangement")
     pattern = [split_outcome(bits, width) for bits in bitstrings[:config.required_shots]]
+    if config.arrangement == "structured":
+        from arrangement import structured_sequence
+        return structured_sequence(pattern, width, config)
     if config.mode == "ambient":
         return _ambient_sequence(pattern, width, config)
     tracks: dict[str, list[NoteEvent]] = {"Quantum Bass": [], "Quantum Lead": []}
@@ -102,7 +118,9 @@ def sequence(bitstrings: list[str], width: int, config: SequenceConfig) -> dict[
             degree = (0, 0, 4, 2, 0, 6, 4, 7)[index] if channel == 0 else index
             degree += _harmony_offset(step, config)
             octave = 12 if width >= 7 and value & 64 else 0
-            pitch = (36 if channel == 0 else 60) + tonic + _scale_note(scale, degree) + octave
+            raw_pitch = (36 if channel == 0 else 60) + tonic + _scale_note(scale, degree)
+            base_pitch = _fit_register(raw_pitch, 36, 50) if channel == 0 else _fit_register(raw_pitch, 60, 74)
+            pitch = base_pitch + octave
             gate = 0.5 if width >= 5 and value & 16 else 0.8
             accent = 16 if width >= 6 and value & 32 else 0
             velocity = min(127, (100 if step % 4 == 0 else 82) + accent - 8 * channel)
@@ -123,14 +141,24 @@ def sequence(bitstrings: list[str], width: int, config: SequenceConfig) -> dict[
                 note_velocity = velocity
                 if ornament and repeat == 1:
                     direction = 1 if value & 1 else -1
-                    note_pitch = 60 + tonic + _scale_note(scale, degree + direction) + octave
+                    step_interval = _scale_note(scale, degree + direction) - _scale_note(scale, degree)
+                    note_pitch = pitch + step_interval
                     note_velocity = max(35, velocity - 12)
-                tracks[name].append(NoteEvent(start + offset, duration, note_pitch, note_velocity, channel))
+                tracks[name].append(NoteEvent(start + offset, duration, note_pitch, note_velocity, channel, step))
     return tracks
 
 
 def _scale_note(scale: tuple[int, ...], degree: int) -> int:
-    return scale[degree % 7] + 12 * (degree // 7)
+    size = len(scale)
+    return scale[degree % size] + 12 * (degree // size)
+
+
+def _fit_register(pitch: int, low: int, high: int) -> int:
+    while pitch > high:
+        pitch -= 12
+    while pitch < low:
+        pitch += 12
+    return pitch
 
 
 def _harmony_offset(step: int, config: SequenceConfig) -> int:
@@ -148,16 +176,52 @@ def _embellish(value: int, step: int, channel: int, spice: float) -> bool:
     return rank < spice * 16
 
 
-def _close_voicing(chord: tuple[int, ...], previous: tuple[int, ...]) -> tuple[int, ...]:
-    """Choose a chord inversion/octave with the least matched-voice movement."""
+def _chord_inversions(chord: tuple[int, ...]) -> list[tuple[int, ...]]:
+    """Generate ascending inversions without collapsing >1-octave extensions into the triad."""
+    if chord[-1] - chord[0] < 12:
+        return [tuple(chord[inv:] + tuple(note + 12 for note in chord[:inv]))
+                for inv in range(len(chord))]
+    core, extension = chord[:-1], chord[-1] % 12
+    voicings = []
+    for inv in range(len(core)):
+        triad = tuple(core[inv:] + tuple(note + 12 for note in core[:inv]))
+        top = triad[-1] + ((extension - triad[-1]) % 12 or 12)
+        voicings.append(triad + (top,))
+    return voicings
+
+
+def _voicing_distance(notes: tuple[int, ...], previous: tuple[int, ...]) -> int:
+    if len(notes) == len(previous):
+        return sum(abs(a - b) for a, b in zip(notes, previous))
+    short, long = (previous, notes) if len(previous) < len(notes) else (notes, previous)
+    return min(
+        sum(abs(a - b) for a, b in zip(short, long[:skip] + long[skip + 1:]))
+        + min(abs(long[skip] - target) for target in short)
+        for skip in range(len(long))
+    )
+
+
+def _close_voicing(chord: tuple[int, ...], previous: tuple[int, ...],
+                   low: int = 48, high: int = 84) -> tuple[int, ...]:
+    """Choose a chord inversion/octave with the least voice movement in [low, high]."""
     candidates = []
-    for inversion in range(len(chord)):
-        inverted = tuple(sorted(chord[inversion:] + tuple(note + 12 for note in chord[:inversion])))
-        for shift in (-24, -12, 0, 12):
-            notes = tuple(note + shift for note in inverted)
-            if 48 <= notes[0] and notes[-1] <= 84:
-                candidates.append(notes)
-    return min(candidates, key=lambda notes: (sum(abs(a - b) for a, b in zip(notes, previous)), notes))
+    for inverted in _chord_inversions(chord):
+        notes = inverted
+        while notes[0] >= low + 12:
+            notes = tuple(note - 12 for note in notes)
+        while notes[0] < low:
+            notes = tuple(note + 12 for note in notes)
+        while notes[-1] <= high:
+            candidates.append(notes)
+            notes = tuple(note + 12 for note in notes)
+    if not candidates:
+        notes = chord
+        while notes[-1] > high:
+            notes = tuple(note - 12 for note in notes)
+        while notes[0] < low:
+            notes = tuple(note + 12 for note in notes)
+        candidates.append(notes)
+    return min(candidates, key=lambda notes: (_voicing_distance(notes, previous), notes))
 
 
 def _ambient_sequence(pattern: list[tuple[int, int]], width: int,
@@ -165,7 +229,7 @@ def _ambient_sequence(pattern: list[tuple[int, int]], width: int,
     tracks: dict[str, list[NoteEvent]] = {"Quantum Bass": [], "Quantum Pad": []}
     scale = SCALES[config.scale]
     tonic = ROOTS[config.root]
-    previous_bass = 48 + tonic
+    previous_bass = _fit_register(48 + tonic, 36, 51)
     previous_chord = (60 + tonic, 60 + tonic + scale[2], 60 + tonic + scale[4])
 
     for channel, name in enumerate(tracks):
@@ -182,7 +246,7 @@ def _ambient_sequence(pattern: list[tuple[int, int]], width: int,
             octave = 12 if width >= 7 and value & 64 else 0
             if channel == 0:
                 pitch_class = (tonic + _scale_note(scale, degree)) % 12
-                pitch = min((note for note in range(36, 60) if note % 12 == pitch_class),
+                pitch = min((note for note in range(36, 52) if note % 12 == pitch_class),
                             key=lambda note: (abs(note - previous_bass), note))
                 previous_bass = pitch
                 pitches = (pitch + octave,)
@@ -196,14 +260,16 @@ def _ambient_sequence(pattern: list[tuple[int, int]], width: int,
                 pitches = tuple(note + octave for note in previous_chord)
                 if width >= 8 and value & 128:
                     pitches = pitches[:-1] + (pitches[-1] + 12,)
+                while pitches[-1] > 88 and pitches[0] - 12 >= 42:
+                    pitches = tuple(note - 12 for note in pitches)
             gate = 0.6 if width >= 5 and value & 16 else 0.96
             accent = 8 if width >= 6 and value & 32 else 0
             velocity = (64 if channel == 0 else 52) + accent
-            onsets.append((start, pitches, gate, velocity))
-        for index, (start, pitches, gate, velocity) in enumerate(onsets):
+            onsets.append((start, pitches, gate, velocity, step))
+        for index, (start, pitches, gate, velocity, step) in enumerate(onsets):
             end = onsets[index + 1][0] if index + 1 < len(onsets) else config.total_ticks
             # Stop before the next chord, including shared pitches, to avoid
             # one chord's note-off cutting off a later chord's matching note.
             duration = max(1, int((end - start) * gate))
-            tracks[name].extend(NoteEvent(start, duration, pitch, velocity, channel) for pitch in pitches)
+            tracks[name].extend(NoteEvent(start, duration, pitch, velocity, channel, step) for pitch in pitches)
     return tracks

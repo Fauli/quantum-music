@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ghost Reef · Quantum Wave Studio</title>
+  <meta name="description" content="Hear how flipping a crossing changes the music in Singing Braid. Explore 16 IBM recordings, print the sculptures and try the beginner’s guide to quantum interference.">
+  <link rel="icon" href="data:,">
+  <style>/* REEF_CSS */</style>
+</head>
+<body data-entry="reef">
+<header class="shell mast">
+  <a class="brand" href="index.html"><svg width="38" height="30" viewBox="0 0 36 32" aria-hidden="true"><path d="M2 20 Q10 -8 18 16 T34 12 M2 26 Q10 0 18 22 T34 18"/></svg>Quantum Wave Studio</a>
+  <nav class="tabs studio-tabs" aria-label="Studio views">
+    <button id="intro-tab" aria-label="General Intro" aria-controls="intro-view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 2 2 5v14q5-3 10 1 5-4 10-1V5Q17 2 12 6v14"/></svg><span><span class="short">General </span>Intro</span></button>
+    <button id="reef-tab" aria-controls="reef-view" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18V5m0 10C4 15 3 11 3 7m7 6c5 0 7-3 7-9M3 11l4-4m7 5-1-5"/></svg><span><span class="short">Ghost </span>Reef</span></button>
+    <button id="music-tab" aria-controls="music-view" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 14h6m-2-4h9m-4-4h7"/></svg><span>MIDI<span class="short"> Lab</span></span></button>
+    <button id="twins-tab" aria-controls="twins-view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-37 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(37 12 12)"/></svg><span><span class="short">Entangled </span>Twins</span></button>
+    <button id="braid-tab" aria-controls="braid-view" aria-label="Singing Braid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6C9 6 14 18 22 18M2 18Q5 18 8 15M16 9Q19 6 22 6M2 12H5M19 12H22"/></svg><span><span class="short">Singing </span>Braid</span></button>
+    <button id="ink-tab" aria-controls="ink-view" aria-label="Ghost Ink" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2Q10 10 2 12 10 14 12 22 14 14 22 12 14 10 12 2Z"/><path d="M19 1v6m-3-3h6M5 17v5m-2.5-2.5h5"/></svg><span><span class="short">Ghost </span>Ink</span></button>
+    <button id="shaders-tab" aria-controls="shaders-view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 9-15 9 15zM1 10l7 3 14-6M8 13l15 1"/></svg><span>Shader<span class="short"> Lab</span></span></button>
+    <button id="experiments-tab" aria-label="Experiments" aria-controls="experiments-view" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14q3-1 5 0t4 0"/></svg>Experiments</button>
+  </nav>
+  <button class="text" id="studio-guide">How it works ↓</button>
+</header>
+<main id="reef-view" class="shell">
+  <div class="headline">
+    <div><h1>Ghost <em>Reef</em></h1><p>Press play. Watch for a flash of gold each time a bell rings.</p></div>
+    <div class="tabs" aria-label="Reef view"><button id="performance" aria-pressed="true">Performance</button><button id="print" aria-pressed="false">3D print</button></div>
+  </div>
+  <p id="failure" role="alert" hidden></p>
+  <noscript>Enable JavaScript to replay these saved recordings and build the print.</noscript>
+  <section id="theatre" aria-label="Reef player">
+    <div class="water" id="water">
+      <canvas id="scene" aria-label="Interactive three-dimensional sea fan. Drag to turn, pinch or hold Control while scrolling to zoom."></canvas>
+      <div class="caption">
+        <span class="micro" id="caption-label">Saved performance</span>
+        <span id="counter">Loading…</span>
+        <span id="progress-detail"></span>
+      </div>
+      <div class="camera">
+        <button id="rotate" aria-label="Slow rotation" title="Slow rotation" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 8C-2 12 4 17 12 17S26 12 19 8M8 13l4 4-4 4M12 3v9"/></svg></button>
+        <button id="reset" aria-label="Reset camera" title="Reset camera"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg></button>
+        <button id="full" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      </div>
+      <div class="water-note" id="scene-note"><span class="dot sea"></span>Predicted branches <span class="dot sun"></span>Ghosts from the chip</div>
+      <button id="selected-bud" hidden></button>
+      <div id="callout" hidden role="status"></div>
+    </div>
+    <div id="transport">
+      <div class="timeline">
+        <button class="start" id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        <button class="minimal" id="restart" aria-label="Replay from the beginning" title="Replay from the beginning"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+        <span id="clock">0:00</span>
+        <div class="scrub">
+          <canvas id="score-strip" aria-hidden="true"></canvas>
+          <input type="range" id="seek" min="0" max="32" step="0.00390625" value="0" aria-label="Performance position in seconds">
+        </div>
+        <span class="end">0:32</span>
+        <button class="minimal" id="loop" aria-label="Loop performance" title="Loop performance" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 11V9a4 4 0 0 1 4-4h12m-4-3 4 3-4 3m4 5v2a4 4 0 0 1-4 4H4m4 3-4-3 4-3"/></svg></button>
+      </div>
+      <div class="mix">
+        <div class="checks"><label><input id="ghosts" type="checkbox" checked>Ghost notes</label><label><input id="ambient" type="checkbox" checked>Ambient MIDI</label></div>
+        <label class="volume">Volume <input type="range" id="volume" min="0" max="1" value=".65" step=".01"></label>
+      </div>
+    </div>
+    <div class="printing" id="printing" hidden>
+      <div><span class="micro">Completed sculpture · solid mesh</span><p id="size" aria-live="polite"></p></div>
+      <label>Width <select id="width"><option value="150">150 mm</option><option selected value="180">180 mm</option><option value="220">220 mm</option></select></label>
+      <button class="primary" id="stl" disabled>Download STL ↓</button>
+      <p class="print-info">You’ll get the whole reef on a flat base, even if you paused halfway. Open the STL in millimetres. It contains the shape only. The design hasn’t had a physical print test. Check the fine tips and add supports for the overhangs in your slicer. <button class="text" id="labels">Save printable gallery labels ↓</button></p>
+    </div>
+    <div class="sources">
+      <div class="tabs" id="runs" aria-label="Choose a recording"><button data-id="ideal" aria-pressed="false">Ideal</button></div>
+      <div id="source" aria-live="polite"></div>
+    </div>
+  </section>
+  <div class="under">
+    <p id="hint">Drag to turn the reef. Tap a gold bud to see where it came from.</p>
+    <div><a href="#walks">Play both walks ↓</a><a href="#explain">Why the bells? ↓</a><button class="text" id="save-image">Save image ↓</button><button class="text" id="inspect">Read a result ↓</button></div>
+  </div>
+  <section class="intro story" id="explain" aria-labelledby="story-title">
+    <div class="opening">
+      <h2 id="story-title">What made that <em>bell</em> ring?</h2>
+      <p>Every bell comes from a result that should be impossible. Tap a gold bud to find the five digits behind it. The first four describe a square on a board. The last says how the walker got there.</p>
+      <p>The easiest way to spot a contradiction is to start on a staircase.</p>
+    </div>
+    <div class="lesson">
+      <article>
+        <h3>Go for a walk.</h3>
+        <p>Stand on the fourth step of a staircase and flip your coin. Heads, go up one step. Tails, go down one. Do that three times.</p>
+        <p>You’ve just taken a <strong>random walk</strong>. The “random” part means you let chance decide where to go next.</p>
+        <p><strong>Could you end up on step 7 if your last move was down?</strong> Give it a try.</p>
+      </article>
+      <figure class="walk-demo">
+        <svg id="staircase" viewBox="0 0 400 208" role="img" aria-labelledby="stair-title">
+          <title id="stair-title">A three-move walk starting on step 4</title>
+          <g id="stair-grid"></g>
+          <polyline id="stair-path" fill="none" stroke-linejoin="round" stroke-width="3"/>
+          <g id="stair-points"></g>
+        </svg>
+        <div class="moves" role="group" aria-label="Change the direction of each move">
+          <span>Start</span>
+          <button type="button">↑ Up</button><button type="button">↑ Up</button><button type="button">↑ Up</button>
+        </div>
+        <figcaption><span id="walk-result" aria-live="polite"></span> Tap any arrow to flip that move.</figcaption>
+      </figure>
+    </div>
+    <section id="walks" class="walks" aria-labelledby="walk-heading">
+      <h3 id="walk-heading">What happens when two routes <em>meet?</em></h3>
+      <p class="lead">Imagine playing on a chessboard. Move one square sideways, then one up or down. That’s one turn. Play thousands of times and a pattern starts to show. Brighter squares are places you’d land more often.</p>
+      <div class="walk-controls">
+        <button class="primary" id="walk-play">▶ Play both walks</button>
+        <div id="walk-steps" class="tabs" role="group" aria-label="Show a turn">
+          <button>Start</button><button>Turn 1</button><button>Turn 2</button><button>Turn 3</button>
+        </div>
+        <button id="compare-walk">Compare with IBM</button>
+      </div>
+      <div class="micro" id="walk-setting"></div>
+      <div class="boards">
+        <figure><h4 id="left-kind">Ordinary walk</h4><svg id="normal-grid" viewBox="0 0 376 376" role="img"></svg><figcaption id="left-read"></figcaption></figure>
+        <figure><h4 id="right-kind">Quantum walk</h4><svg id="quantum-grid" viewBox="0 0 376 376" role="img"></svg><figcaption id="right-read"></figcaption></figure>
+      </div>
+      <p id="walk-caption" aria-live="polite"></p>
+      <p class="walk-key">The dots show possible moves. The boards show the odds at the end of each turn. IBM only recorded the finish. <button class="text" id="see-waves">Look closer at turn 2 ↓</button></p>
+      <div class="wave-lesson" id="interference">
+        <article>
+          <h3>Why does that square go <em>dark?</em></h3>
+          <p>On turn 2, follow the two dotted paths. Both take a final step down into the gold square. With ordinary coins, you can get there either way. Add the two chances and you get 6.5%.</p>
+          <p>In the quantum walk, add the <strong>waves</strong> first. Try <strong>Cancel</strong>. Where one wave goes up, the other goes down. See how flat the gold wave gets? That makes this square a rare landing. The missing chance turns up on other squares.</p>
+          <p><strong>That’s interference.</strong> Try <strong>Line up</strong>. Now both waves rise together. The routes stay the same. Only the starting angle of one wave has changed.</p>
+        </article>
+        <figure>
+          <div id="phases" class="tabs" role="group" aria-label="Change the relative phase of the starting squares">
+            <button data-phase="90">Cancel</button><button data-phase="270">Line up</button><button data-phase="180">Reef setting</button>
+          </div>
+          <svg id="waves" viewBox="0 0 440 243" role="img" aria-label="The waves from the two routes and their sum"></svg>
+          <div class="odds" aria-label="Chance of reaching the gold square on turn 2">
+            <div>Ordinary <span><i id="ordinary-bar"></i></span><b id="ordinary-odds"></b></div>
+            <div>Quantum <span><i id="quantum-bar"></i></span><b id="quantum-odds"></b></div>
+          </div>
+          <figcaption id="wave-result" aria-live="polite"></figcaption>
+        </figure>
+      </div>
+      <details><summary>How close is this to the walk that grew the reef?</summary>
+        <p>It’s the same board, starting squares and moves. The demo starts with <strong>Cancel</strong> because it makes the difference easy to see. The reef uses <strong>Reef setting</strong>. Try it and select <strong>Turn 3</strong>. In that version the positions have the same odds through turn 2. Look at row 3 on turn 3 to see them split.</p>
+        <p>The timing of a wave within its cycle is called its <strong>phase</strong>. The second square starts at 90° for Cancel, 270° for Line up and 180° for the reef. The moves themselves also shift the waves. The curves show how they arrive at row 2, column 4. They show the maths behind that square. You won’t hear them in the music.</p>
+        <p>To get a chance from a wave, square its size. A wave twice as tall gives four times the chance. Waves combine here only when their routes end on the same square with the same last move. The two routes here do exactly that.</p>
+      </details>
+    </section>
+    <div class="lesson chip">
+      <article>
+        <h3>How do you get a computer to take a walk?</h3>
+        <p>The board is a way to label the possible answers. Inside the chip, four <strong>qubits</strong> store the coordinates. A fifth plays the part of the coin. No piece physically moves across the chip.</p>
+        <p>The walker starts spread over two squares. A gate mixes the coin’s 0 and 1 possibilities. The next gates move the walker left for one value and right for the other. Another mix controls up and down. Three turns and a final readout make up the <strong>circuit</strong>.</p>
+      </article>
+      <article>
+        <h3>What comes back?</h3>
+        <p>Every qubit gives one digit. The five digits together record <strong>the final square and the last vertical move</strong>. Several routes can lead to that finish. The readout contains no record of the earlier moves.</p>
+        <p>One fresh start, three turns and one readout make a <strong>shot</strong>. Each IBM recording holds 8,192 shots. Count the visits to a square and divide by 8,192 to estimate its chance.</p>
+        <p><strong>Ideal</strong> shows the odds if everything works perfectly. Each <strong>IBM</strong> button plays a separate recording. Each run used the same program on the same processor. Try switching recordings and listen for how the bells change.</p>
+      </article>
+    </div>
+  </section>
+  <section id="evidence" class="story" aria-labelledby="evidence-title">
+    <div class="section-heading"><h2 id="evidence-title">Remember the <em>stairs?</em></h2><span id="which-run"></span></div>
+    <p id="ideal-note" class="note" hidden>Ideal shows the calculated odds for each square. <button class="text" id="try-recording">Show me an answer from the real chip ↓</button></p>
+    <div id="record-panel">
+      <p id="example-intro" class="lead"></p>
+      <div class="evidence-card">
+        <div class="decoder">
+          <div class="input-row"><label>Shot <input type="number" id="shot" min="1" max="8192" value="1"></label><span>of 8,192</span><button id="show-shot">Show</button></div>
+          <div class="bits"><div><strong id="yy"></strong><small id="row"></small></div><div><strong id="xx"></strong><small id="col"></small></div><div><strong id="cc"></strong><small id="direction"></small></div></div>
+          <div class="nav-shots"><button id="previous">← Previous ghost</button><button id="next">Next ghost →</button></div>
+        </div>
+        <div class="verdict">
+          <div aria-live="polite"><span class="micro" id="classification"></span><p id="why"></p></div>
+          <div class="shot-actions"><button id="other-way" class="text"></button><button id="jump" class="text">Find this moment in the reef ↑</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="lesson explanation">
+        <article>
+          <h3>What counts as a <em>ghost?</em></h3>
+          <p>From row 4, you can only get to 7 by going up three times. To get to 1, you have to go down three times. Either row paired with the wrong last move is a <em>ghost</em>.</p>
+          <p>The walker starts on even coordinates. Three turns later both coordinates must be odd. Four columns on each of those two rows give <strong>eight possible ghost patterns</strong>. Each has exactly zero chance in the ideal circuit.</p>
+        </article>
+        <article>
+          <h3>Did the walker break the rules?</h3>
+          <p>Imagine writing “down” on a scorecard after taking three steps up. On a chip, a gate can change the state incorrectly, or the final reading can be wrong. A single result can’t tell those apart.</p>
+          <p id="finding"></p>
+        </article>
+      </div>
+    <div id="record-details">
+      <details><summary>How do I read those zeros and ones?</summary><p>Both starting squares have even row and column numbers. Each turn changes both numbers by one. Three turns later, both have to be odd. That leaves rows 1, 3, 5 and 7 and the same four columns. That’s why only 16 of the 64 squares light up.</p>
+        <p>Two digits are enough to pick one of four numbers. <strong>00 means 1, 01 means 3, 10 means 5 and 11 means 7.</strong> Read the row first, then the column. The last digit is the coin. A 0 means up one row and a 1 means down one row. The board runs from 0 to 7, with row 7 at the top.</p></details>
+      <details><summary>Why do I see two different percentages?</summary><p id="tv"></p><p id="tv-example"></p>
+        <p>For total variation distance, ignore the last digit. Find the gap between the predicted and recorded percentages at each square. Add the sizes of the gaps and halve the total. Why halve it? Moving one counter fixes two gaps, one where it leaves and one where it lands.</p>
+        <p id="sampling"></p></details>
+      <details id="ledger"><summary>Which eight answers make the bells ring?</summary><div class="table-wrap"><table><thead><tr><th>Digits</th><th>Row</th><th>Column</th><th>Last move</th><th>Note</th><th>Ideal</th><th>Recorded</th></tr></thead><tbody id="counts"></tbody><tfoot id="total"></tfoot></table></div><p id="job"></p><button id="raw" class="text">Download every shot and note ↓</button></details>
+    </div>
+  </section>
+  <section class="design story">
+    <h2>How does a number grow a <em>branch?</em></h2>
+    <div class="lesson art">
+      <article>
+        <h3>The blue fan comes first.</h3>
+        <p>Each of the 16 reachable squares gets a branch. The more likely the square in the ideal calculation, the longer and thicker the branch. That’s why every recording starts with the same blue fan.</p>
+        <p>The recording adds the gold. Each kind of ghost has its own stalk. Every time that pattern occurs, another gold spine grows on the stalk. The spiral, curves and colours come from the drawing code.</p>
+      </article>
+      <article>
+        <h3>And the music?</h3>
+        <p>Each of the eight ghost patterns has a fixed note. <span id="bell-example"></span> Turn off <strong>Ambient MIDI</strong> to hear the bells on their own. The soft music behind them comes from a separate IBM experiment. <button class="text" id="open-ambient">Explore those 44 notes in MIDI Lab →</button></p>
+        <p>The player keeps IBM’s shot order and runs through 256 shots a second. That fits 8,192 shots into 32 seconds. The playback speed sets the rhythm.</p>
+      </article>
+    </div>
+    <div class="listen-again"><button class="primary" id="play-story">Play the reef again ↑</button><a href="#theatre">Back to the player ↑</a></div>
+    <details><summary>What are the exact rules of the walk?</summary>
+      <p>The walk uses an 8 × 8 board that wraps around at the edges. If you go left from column 0 you reappear in column 7. The walker begins on row 4 in an equal superposition of columns 2 and 6. That means both starting points can contribute to the same answer. Their waves start half a turn apart (180°). The two starting coin amplitudes are a quarter turn apart (90°).</p>
+      <p>Before each sideways or vertical move, a gate mixes the two coin states at 42°. A 0 adds one to the coordinate and a 1 subtracts one. The coin carries over between moves. The final reading retains the last vertical move.</p>
+      <p>The ordinary walk starts on one randomly chosen square. It uses the same chances of changing direction and adds the chances of the routes. The quantum walk adds the amplitudes of routes that finish with the same square and coin. Squaring the length of each sum gives its probability. Adding the probabilities for both coin values gives the chance of that square.</p>
+    </details>
+    <details><summary>Can I work out the size of a branch or the time of a note?</summary>
+      <p>Write a square’s chance as a number between 0 and 1. Call that <i>p</i>. Its branch starts with a length of 45 + 511 × <i>p</i> mm and a radius of 4.2 + 9 × <i>p</i> mm. A 10% chance gives a length of 96.1 mm and a radius of 5.1 mm.</p>
+      <p>A stalk starts at 78 mm and gains 0.79 mm for every ghost of its kind. Each new bud sits about 137.5° around the stalk from the previous one. The branches bend in three dimensions. The whole sculpture scales to the chosen print width. Nearby buds can fuse in the solid model.</p>
+      <p>Shot 1 starts at zero. For any other shot, subtract one from its number and divide by 256. That gives you the time in seconds when its bell plays, if it has one. A stalk on the left sounds louder in the left speaker.</p>
+    </details>
+    <details><summary>Can I take the reef home?</summary><p>Keep this HTML file. It holds all six studio views, every reef recording, the twin walks and both MIDI pieces. You can play it offline as often as you like without using any more time on the quantum computer.</p>
+      <p>For a live display, press Play, turn on Loop and go full screen. The controls disappear after three seconds. Keep the tab visible. For a sculpture, choose <strong>3D print</strong> to download the whole reef, even if you paused halfway.</p><p id="music-source"></p></details>
+  </section>
+</main>
+<footer id="reef-footer" class="shell"><a id="compare-link" href="comparison.html">Compare the original sculptures ↗</a><a href="#theatre">Return to the reef ↑</a></footer>
+<div id="music-view" class="shell" hidden></div>
+INTRO_PLAYER
+TWINS_PLAYER
+BRAID_PLAYER
+INK_PLAYER
+SHADERS_PLAYER
+EXPERIMENTS_PLAYER
+<template id="music-template">MUSIC_PLAYER</template>
+<script>/* REEF_JS */</script>
+</body>
+</html>

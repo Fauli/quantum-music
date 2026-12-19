@@ -31,7 +31,7 @@ def generate_examples() -> None:
         "--progression", "cycle", "--evolve",
     ]))
     for name, arguments in examples:
-        result = main([*arguments, "--backend", "simulator", "--seed", "123", "--preview",
+        result = main([*arguments, "--arrangement", "classic", "--backend", "simulator", "--seed", "123", "--preview",
                        "--output", str(root / "examples" / f"{name}.mid")])
         if result:
             raise RuntimeError(f"Could not generate {name}.")

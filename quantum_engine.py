@@ -3,11 +3,26 @@
 from collections import Counter
 from dataclasses import asdict, dataclass
 import math
+from pathlib import Path
 from typing import Callable
 
 import numpy as np
 from qiskit import QuantumCircuit, QuantumRegister
 from qiskit.quantum_info import Statevector
+
+LOCAL_IBM_CREDENTIALS = Path(__file__).resolve().parent / ".secrets" / "qiskit-ibm.json"
+
+
+def connect_ibm(account: str | None = None):
+    """Prefer this project's ignored credentials, then Qiskit's usual account store."""
+    try:
+        from qiskit_ibm_runtime import QiskitRuntimeService
+    except ImportError as exc:
+        raise RuntimeError("Install requirements-ibm.txt to use IBM hardware.") from exc
+    options = {"name": account} if account else {}
+    if LOCAL_IBM_CREDENTIALS.is_file():
+        options["filename"] = str(LOCAL_IBM_CREDENTIALS)
+    return QiskitRuntimeService(**options)
 
 
 @dataclass(frozen=True)
@@ -91,13 +106,12 @@ def sample_ibm(
     """Only called after an explicit --backend ibm/compare request."""
     validate_shots(shots)
     try:
-        from qiskit_ibm_runtime import QiskitRuntimeService
         from qiskit_ibm_runtime.executor_sampler import Sampler
     except ImportError as exc:
         raise RuntimeError("Install requirements-ibm.txt to use IBM hardware.") from exc
     from qiskit.transpiler import generate_preset_pass_manager
 
-    service = QiskitRuntimeService(name=account) if account else QiskitRuntimeService()
+    service = connect_ibm(account)
     backend = service.backend(backend_name)
     if backend.num_qubits < config.qubits:
         raise ValueError("The selected backend has too few qubits.")
@@ -130,7 +144,9 @@ def measurement_statistics(batch: MeasurementBatch, width: int) -> dict:
     return {
         "shots": count,
         "register_agreement": sum(b == l for b, l in pairs) / count,
-        "pitch_bit_agreement": sum((b & 7) == (l & 7) for b, l in pairs) / count,
+        "mean_bit_agreement": sum(width - (b ^ l).bit_count() for b, l in pairs) / (count * width),
+        "pitch_bit_agreement": sum(3 - ((b ^ l) & 7).bit_count() for b, l in pairs) / (count * 3),
+        "pitch_value_agreement": sum((b & 7) == (l & 7) for b, l in pairs) / count,
         "rhythm_bit_agreement": sum((b & 8) == (l & 8) for b, l in pairs) / count,
     }
 
